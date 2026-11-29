@@ -1,16 +1,13 @@
 package interface_adapter;
-
+import java.util.List;
+import java.util.ArrayList;
 
 
 public class ViewManagerModel {
     // Sets the default view to the signup page when application starts
     private ViewState state = ViewState.SIGNUP;
-    private ViewManagerModelListener listener;
-    public ViewManagerModel(ViewManagerModelListener listener) {
-        this.listener = listener;
+    private List<ViewManagerModelListener> listeners = new ArrayList<>();
 
-
-    }
     /**
      * Get current state
      * @return current view state
@@ -26,4 +23,11 @@ public class ViewManagerModel {
     public void setState (ViewState state) {
         this.state = state;
     }
+
+    public void notifyViewChanged(){
+        for (ViewManagerModelListener listener : listeners) {
+            listener.stateChanged();
+        }
+    }
+    
 }
