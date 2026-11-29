@@ -10,6 +10,6 @@ public class DeletePredictionInteractor implements DeletePredictionInputBoundary
 
     @Override 
     public void execute(DeletePredictionInputData deletePredictionInputData){
-        final String title = deletePredictionInputData.getTitle();
+        final String _title = deletePredictionInputData.getTitle();
     }
 }

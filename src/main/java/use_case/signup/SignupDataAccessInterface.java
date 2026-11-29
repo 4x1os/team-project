@@ -1,4 +1,5 @@
-import entity.Prediction;
+package use_case.signup;
+import entity.User;
 
 public interface SignupDataAccessInterface {
     
@@ -13,5 +14,5 @@ public interface SignupDataAccessInterface {
      * Saves the prediction
      * @param prediction the prediction to save
      */
-    void save(Prediction prediction);
+    void save(User user);
 }

@@ -1,6 +1,6 @@
 package app;
 
-import javax.swing.*;
+import javax.swing.JFrame;
 
 public class Main {
 
@@ -9,7 +9,7 @@ public class Main {
         AppBuilder appBuilder = new AppBuilder();
         JFrame application = appBuilder
                 .addCreatePredictionView()
-                .addCreatePredictionUseCase()
+                // .addCreatePredictionUseCase()
                 .startup();
         application.setLocationRelativeTo(null);
         application.setVisible(true);

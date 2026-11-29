@@ -12,8 +12,8 @@ import com.google.cloud.firestore.DocumentReference;
 import com.google.cloud.firestore.DocumentSnapshot;
 import java.io.*;
 
-import entity.Prediction;
-
+import use_case.signup.SignupDataAccessInterface;
+import entity.User;
 /**
  * DAO for user data implemented using a File to persist the data.
  * this firestore genuinely testing my patience bro
@@ -24,7 +24,7 @@ public class UserDataAccessObject implements SignupDataAccessInterface {
     private final FirebaseOptions options;
     private final Firestore database;
 
-    public PredictionDataAccessObject() throws FileNotFoundException, IOException {
+    public UserDataAccessObject() throws FileNotFoundException, IOException {
         serviceAccount = new FileInputStream("src/firebasekey.json");
         options = FirebaseOptions.builder()
             .setCredentials(GoogleCredentials.fromStream(this.serviceAccount))
@@ -33,9 +33,9 @@ public class UserDataAccessObject implements SignupDataAccessInterface {
         database = FirestoreClient.getFirestore();
     }
 
-    public boolean existsByTitle(String title) {
-        if (title == null || title.isBlank()){ throw new IllegalArgumentException("Title cannot be empty");}
-        DocumentReference docRef = database.collection("predictions").document(title);
+    public boolean existsByUsername(String username) {
+        if (username == null || username.isBlank()){ throw new IllegalArgumentException("Title cannot be empty");}
+        DocumentReference docRef = database.collection("users").document(username);
         ApiFuture<DocumentSnapshot> future = docRef.get();
         try{
             DocumentSnapshot document = future.get();
@@ -45,9 +45,9 @@ public class UserDataAccessObject implements SignupDataAccessInterface {
         }
     }
     
-    public void save(Prediction prediction){
-        database.collection("predictions")
-            .add(prediction);
+    public void save(User user){
+        database.collection("username")
+            .add(user);
     }
     
 }
