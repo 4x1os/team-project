@@ -18,18 +18,33 @@ import interface_adapter.login.LoginPresenter;
 
 import use_case.signup.SignupInteractor;
 import use_case.signup.SignupInputBoundary;
+
+// Need DAO
+// import use_case.signup.SignupUserDataInterface;
+
 import use_case.signup.SignupOutputBoundary;
 import use_case.login.LoginInteractor;
 import use_case.login.LoginInputBoundary;
 import use_case.login.LoginOutputBoundary;
+
+import entity.UserFactory;
+// TEMP //
+import temp_data_access_TAM.FileUserDataAccessObject;
 
 
 
 public class AppBuilder {
     private final JPanel cardPanel = new JPanel();
     private final CardLayout cardLayout = new CardLayout();
+    final UserFactory userFactory = new UserFactory();
+
+    //TEMP//
+    private final FileUserDataAccessObject userDataAccessObject =
+            new FileUserDataAccessObject("temp_data_storage_TAM.csv", userFactory);
+
     final ViewManagerModel viewManagerModel = new ViewManagerModel();
     ViewManager viewManager = new ViewManager(cardPanel, cardLayout, viewManagerModel);
+
 
     private SignupView signupView;
     private SignupViewModel signupViewModel;
@@ -60,7 +75,10 @@ public class AppBuilder {
                         signupViewModel, loginViewModel);
 
         final SignupInputBoundary signupInteractor =
-                new SignupInteractor(signupOutputBoundary);
+                new SignupInteractor(
+                        userDataAccessObject,
+                        signupOutputBoundary,
+                        userFactory);
 
         SignupController signupController =
                 new SignupController(signupInteractor);
