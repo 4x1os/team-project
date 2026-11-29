@@ -2,12 +2,20 @@ package app;
 
 import javax.swing.*;
 import java.awt.CardLayout;
-import view.SignupView;
 import view.ViewManager;
+import view.SignupView;
+import view.LoginView;
+
 import interface_adapter.ViewManagerModel;
+
 import interface_adapter.signup.SignupController;
 import interface_adapter.signup.SignupViewModel;
+
+import interface_adapter.login.LoginController;
+import interface_adapter.login.LoginViewModel;
+
 import use_case.signup.SignupInteractor;
+import use_case.login.LoginInteractor;
 
 public class AppBuilder {
     private final JPanel cardPanel = new JPanel();
@@ -17,6 +25,8 @@ public class AppBuilder {
 
     private SignupView signupView;
     private SignupViewModel signupViewModel;
+    private LoginView loginView;
+    private LoginViewModel loginViewModel;
 
     public AppBuilder addSignupView() {
         signupViewModel = new SignupViewModel();
@@ -24,6 +34,14 @@ public class AppBuilder {
         cardPanel.add(signupView, SignupViewModel.VIEW_NAME);
         return this;
     }
+
+    public AppBuilder addLoginView() {
+        loginViewModel = new LoginViewModel();
+        loginView = new LoginView(loginViewModel);
+        cardPanel.add(loginView, LoginViewModel.VIEW_NAME);
+        return this;
+    }
+
     public AppBuilder() {
         cardPanel.setLayout(cardLayout);
     }
@@ -35,22 +53,25 @@ public class AppBuilder {
         return this;
     }
 
-    public JFrame startup() {
-        final JFrame application = new JFrame("UofT Polymarket - Sign up");
+    public AppBuilder addLoginUseCase() {
+        LoginInteractor loginInteractor = new LoginInteractor();
+        LoginController loginController = new LoginController(loginInteractor);
+        loginView.setLoginController(loginController);
+        return this;
+    }
+
+    public JFrame build() {
+        final JFrame application = new JFrame("UofT Polymarket");
         application.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 
-        // Signup components
-        SignupInteractor signupInteractor = new SignupInteractor();
-        SignupController signupController = new SignupController(signupInteractor);
-        SignupViewModel signupViewModel = new SignupViewModel();
-        SignupView signupView = new SignupView(signupViewModel);
+        application.add(cardPanel);
 
-        signupView.setSignupController(signupController);
+        viewManagerModel.setState(SignupViewModel.VIEW_NAME);
+        viewManagerModel.notifyViewChanged();
 
-        application.add(signupView);
-        application.setSize(550, 250);
-        application.setLocation(0,0);
-        //application.setLocationRelativeTo(null);
+        application.setSize(550, 200);
+        application.setLocation(0, 0);
+
         return application;
     }
 }
