@@ -14,11 +14,14 @@ import interface_adapter.signup.SignupPresenter;
 
 import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginViewModel;
+import interface_adapter.login.LoginPresenter;
 
 import use_case.signup.SignupInteractor;
 import use_case.signup.SignupInputBoundary;
 import use_case.signup.SignupOutputBoundary;
 import use_case.login.LoginInteractor;
+import use_case.login.LoginInputBoundary;
+import use_case.login.LoginOutputBoundary;
 
 
 
@@ -67,7 +70,10 @@ public class AppBuilder {
     }
 
     public AppBuilder addLoginUseCase() {
-        LoginInteractor loginInteractor = new LoginInteractor();
+        final LoginOutputBoundary loginOutputBoundary =
+                new LoginPresenter(viewManagerModel, loginViewModel);
+        final LoginInputBoundary loginInteractor =
+                new LoginInteractor(loginOutputBoundary);
         LoginController loginController = new LoginController(loginInteractor);
         loginView.setLoginController(loginController);
         return this;

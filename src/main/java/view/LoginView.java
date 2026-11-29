@@ -56,6 +56,11 @@ public class LoginView extends JPanel implements LoginViewModelListener {
         add(topPanel, BorderLayout.NORTH);
         add(loginErrorField, BorderLayout.CENTER);
 
+        // Add listener to "Don't have an account? Sign up"
+        signup.addActionListener(event -> {
+            loginController.switchToSignupView();
+        });
+
         // Add listener to Login button
         login.addActionListener(event -> {
             final LoginState currentState = loginViewModel.getState();
