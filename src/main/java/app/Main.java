@@ -8,9 +8,9 @@ public class Main {
 
         AppBuilder appBuilder = new AppBuilder();
         JFrame application = appBuilder
-                .addCreatePredictionView()
+                .addSignupView()
                 // .addCreatePredictionUseCase()
-                .startup();
+                .build();
         application.setLocationRelativeTo(null);
         application.setVisible(true);
     }
