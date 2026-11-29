@@ -48,6 +48,11 @@ public class SignupView extends JPanel implements SignupViewModelListener {
             );
         });
 
+        // Add listener to Login button
+        login.addActionListener(event -> {
+            signupController.switchToLoginView();
+        });
+
         // Register document listeners
         addUsernameListener();
         addEmailListener();

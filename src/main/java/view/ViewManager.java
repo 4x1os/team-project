@@ -19,8 +19,20 @@ public class ViewManager implements ViewManagerModelListener{
         this.viewManagerModel.addListener(this);
     }
 
+    // Resizes when navigating through different screens
     @Override
     public void viewChanged() {
         cardLayout.show(views, viewManagerModel.getCurrentViewName());
+
+        for (Component component : views.getComponents()) {
+            if (component.isVisible()) {
+                views.setPreferredSize(component.getPreferredSize());
+            }
+        }
+
+        Window window = SwingUtilities.getWindowAncestor(views);
+        if (window != null) {
+            window.pack();
+        }
     }
 }

@@ -39,4 +39,8 @@ public class SignupController {
         // Send to interactor
         signupInteractor.execute(inputData);
     }
+
+    public void switchToLoginView(){
+        signupInteractor.switchToLoginView();
+    }
 }

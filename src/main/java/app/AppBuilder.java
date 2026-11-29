@@ -10,12 +10,17 @@ import interface_adapter.ViewManagerModel;
 
 import interface_adapter.signup.SignupController;
 import interface_adapter.signup.SignupViewModel;
+import interface_adapter.signup.SignupPresenter;
 
 import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginViewModel;
 
 import use_case.signup.SignupInteractor;
+import use_case.signup.SignupInputBoundary;
+import use_case.signup.SignupOutputBoundary;
 import use_case.login.LoginInteractor;
+
+
 
 public class AppBuilder {
     private final JPanel cardPanel = new JPanel();
@@ -47,8 +52,16 @@ public class AppBuilder {
     }
 
     public AppBuilder addSignupUseCase() {
-        SignupInteractor signupInteractor = new SignupInteractor();
-        SignupController signupController = new SignupController(signupInteractor);
+        final SignupOutputBoundary signupOutputBoundary =
+                new SignupPresenter(viewManagerModel,
+                        signupViewModel, loginViewModel);
+
+        final SignupInputBoundary signupInteractor =
+                new SignupInteractor(signupOutputBoundary);
+
+        SignupController signupController =
+                new SignupController(signupInteractor);
+
         signupView.setSignupController(signupController);
         return this;
     }
@@ -68,9 +81,6 @@ public class AppBuilder {
 
         viewManagerModel.setState(SignupViewModel.VIEW_NAME);
         viewManagerModel.notifyViewChanged();
-
-        application.setSize(550, 200);
-        application.setLocation(0, 0);
 
         return application;
     }

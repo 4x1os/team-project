@@ -1,10 +1,12 @@
 package use_case.signup;
 
 /**
- *  Any class that IMPLEMENTS SignupInputBoundary interface must provide an
- *  implementation of execute(SignupInputData inputData)
+ *  Defines actions supported by signup case
  */
 public interface SignupInputBoundary {
 
     void execute (SignupInputData inputData);
+
+    // Switch to login view use case
+    void switchToLoginView();
 }
