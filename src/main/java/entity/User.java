@@ -5,6 +5,7 @@ public class User {
     private final String username;
     private final String password;
     private final String email;
+    private final FriendManager friendManager;
 
     private boolean admin = false;
     private int tBucks = 500;
@@ -25,10 +26,12 @@ public class User {
         this.username = username;
         this.password = password;
         this.email = email;
+        this.friendManager = new FriendManager(this);
     }
 
     public String getUsername() {return username;}
     public String getPassword() {return password;}
     public String getEmail() {return email;}
     public boolean isAdmin() {return admin;}
+    public FriendManager getFriendManager() { return this.friendManager; }
 }

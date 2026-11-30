@@ -2,7 +2,6 @@ package use_case.friend_request;
 
 public class FriendRequestInteractor implements FriendRequestInputBoundary {
     // TODO: need some way to access user database
-
     // TODO: constructor
 
     @Override

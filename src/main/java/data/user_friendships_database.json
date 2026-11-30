@@ -3,30 +3,56 @@
     {
       "user": "Aang",
       "friends": [
-        "Katara",
-        "Sokka",
-        "Toph"
-      ]
+        "Katara"
+      ],
+      "requests": {
+        "pending": [
+          "Sokka"
+        ],
+        "incoming": [
+          "Toph"
+        ]
+      }
     },
     {
       "user": "Katara",
       "friends": [
-        "Aang",
-        "Toph"
-      ]
-    },
-    {
+        "Aang"
+      ],
+      "requests": {
+        "pending": [
+          "Toph"
+        ],
+        "incoming": [
+          "Sokka"
+        ]
+      }
+    },    {
       "user": "Toph",
       "friends": [
-        "Aang",
-        "Katara"
-      ]
-    },
-    {
+        "Sokka"
+      ],
+      "requests": {
+        "pending": [
+          "Aang"
+        ],
+        "incoming": [
+          "Katara"
+        ]
+      }
+    },    {
       "user": "Sokka",
       "friends": [
-        "Aang"
-      ]
+        "Toph"
+      ],
+      "requests": {
+        "pending": [
+          "Aang"
+        ],
+        "incoming": [
+          "Katara"
+        ]
+      }
     }
   ]
 }
