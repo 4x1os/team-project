@@ -25,6 +25,8 @@ public class FriendManager {
 
     public ArrayList<FriendRequest> getIncomingRequestList() { return this.incomingRequests; }
 
+    public ArrayList<User> getFriendList() { return this.friends; }
+
     /**
      * Add the user as a friend.
      */

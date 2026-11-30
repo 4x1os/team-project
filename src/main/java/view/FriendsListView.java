@@ -4,6 +4,8 @@ import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 
 import entity.User;
@@ -21,8 +23,6 @@ public class FriendsListView extends JPanel {
         this.friendslistcontroller = friendslistcontroller;
         setLayout(new BorderLayout(10,10));
 
-
-
         searchName = createSearchField(new ArrayList<>());
 
         searchButton = new JButton("Search");
@@ -30,10 +30,10 @@ public class FriendsListView extends JPanel {
         JPanel searchPanel = new JPanel(new BorderLayout(5, 5));
         searchPanel.add(searchName, BorderLayout.CENTER);
         searchPanel.add(searchButton, BorderLayout.EAST);
-        add(searchPanel, BorderLayout.NORTH)
+        add(searchPanel, BorderLayout.NORTH);
     }
 
-    public static JTextField createSearchField(List<String> friends) {
+    public static JTextField createSearchField(ArrayList<String> friends) {
         JTextField searchField = new JTextField(20);
         JPopupMenu drop = new JPopupMenu();
         drop.setFocusable(false);
@@ -56,17 +56,27 @@ public class FriendsListView extends JPanel {
             }
         };
 
+        suggestedFriends.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2) {
+                    commitSelection.run();
+                }
+            }
+        }
+        );
+
         searchField.getDocument().addDocumentListener(
                 new DocumentListener() {
                     private void updateSuggesinns() {
                         String input = searchField.getText()
-                                .trim()
+                                .trim();
                         listModel.clear();
                         if (input.isEmpty()) {
                             drop.setVisible(false);
                             return;
                         }
-                        for (String name : friendlist) {
+                        for (String name : friends) {
                             if (name.contains(input)) {
                                 listModel.addElement(name);
                             }
@@ -103,7 +113,8 @@ public class FriendsListView extends JPanel {
                         updateSuggesinns();
                     }
                 }
-        )
+        );
+        return searchField;
     }
 
 }
