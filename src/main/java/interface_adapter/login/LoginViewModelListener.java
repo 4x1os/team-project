@@ -1,10 +1,7 @@
 package interface_adapter.login;
 
 public interface LoginViewModelListener {
+    // Login state updated
 
-  /**
-   * The login state was updated.
-   */
-  void stateChanged();
-
+    void stateChanged();
 }

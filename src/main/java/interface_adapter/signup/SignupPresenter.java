@@ -1,15 +1,17 @@
 package interface_adapter.signup;
 
 import interface_adapter.ViewManagerModel;
-import interface_adapter.login.LoginState;
 import interface_adapter.login.LoginViewModel;
+import interface_adapter.login.LoginState;
 import use_case.signup.SignupOutputBoundary;
 import use_case.signup.SignupOutputData;
 
+
 public class SignupPresenter implements SignupOutputBoundary {
+
+    private final ViewManagerModel viewManagerModel;
     private final SignupViewModel signupViewModel;
     private final LoginViewModel loginViewModel;
-    private final ViewManagerModel viewManagerModel;
 
     public SignupPresenter(ViewManagerModel viewManagerModel,
                            SignupViewModel signupViewModel,
@@ -18,12 +20,12 @@ public class SignupPresenter implements SignupOutputBoundary {
         this.signupViewModel = signupViewModel;
         this.loginViewModel = loginViewModel;
     }
-
     @Override
-    public void prepareSuccessView(SignupOutputData response) {
-        // On success, switch to the login view.
-        final LoginState loginState = loginViewModel.getState(); 
-        loginState.setUsername(response.getUsername());
+    public void prepareSuccessView(SignupOutputData signupOutputData) {
+        final LoginState loginState = loginViewModel.getState();
+
+        loginState.setUsername(signupOutputData.getUsername());
+
         loginViewModel.notifyStateChanged();
 
         viewManagerModel.setState(LoginViewModel.VIEW_NAME);
@@ -31,9 +33,11 @@ public class SignupPresenter implements SignupOutputBoundary {
     }
 
     @Override
-    public void prepareFailView(String error) {
+    public void prepareFailView(String errorMessage) {
         final SignupState signupState = signupViewModel.getState();
-        signupState.setUsernameError(error);
+
+        signupState.setUsernameError(errorMessage);
+
         signupViewModel.notifyStateChanged();
     }
 
@@ -42,5 +46,4 @@ public class SignupPresenter implements SignupOutputBoundary {
         viewManagerModel.setState(LoginViewModel.VIEW_NAME);
         viewManagerModel.notifyViewChanged();
     }
-
 }
