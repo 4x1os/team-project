@@ -1,8 +1,11 @@
 package interface_adapter.login;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 
+/**
+ * View model for login
+ */
 public class LoginViewModel {
 
     private final List<LoginViewModelListener> listeners = new ArrayList<>();

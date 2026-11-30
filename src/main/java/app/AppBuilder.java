@@ -1,115 +1,120 @@
 package app;
 
-import java.awt.GridLayout;
+import javax.swing.*;
+import java.awt.CardLayout;
 
-import javax.swing.JFrame;
-import javax.swing.JPanel;
-import javax.swing.WindowConstants;
-
-import data.UserDataAccessObject;
-import entity.PredictionFactory;
-import entity.UserFactory;
-import interface_adapter.create_prediction.CreatePredictionViewModel;
-import interface_adapter.login.LoginViewModel;
-import interface_adapter.signup.SignupController;
-import interface_adapter.signup.SignupPresenter;
-import interface_adapter.signup.SignupViewModel;
-import interface_adapter.ViewManagerModel;
-import use_case.signup.SignupInputBoundary;
-import use_case.signup.SignupInteractor;
-import use_case.signup.SignupOutputBoundary;
-import view.CreatePredictionView;
+import view.ViewManager;
+import view.SignupView;
 import view.LoginView;
 
-import java.awt.CardLayout;
-import view.SignupView;
-import view.ViewManager;
-import java.lang.UnsupportedOperationException;
+import data.Database;
+import data.UserDataAccessObject;
+
+import interface_adapter.ViewManagerModel;
+
+import interface_adapter.signup.SignupController;
+import interface_adapter.signup.SignupViewModel;
+import interface_adapter.signup.SignupPresenter;
+
+import interface_adapter.login.LoginController;
+import interface_adapter.login.LoginViewModel;
+import interface_adapter.login.LoginPresenter;
+
+import use_case.signup.SignupInteractor;
+import use_case.signup.SignupInputBoundary;
+
+// Need DAO
+// import use_case.signup.SignupUserDataInterface;
+
+import use_case.signup.SignupOutputBoundary;
+import use_case.login.LoginInteractor;
+import use_case.login.LoginInputBoundary;
+import use_case.login.LoginOutputBoundary;
+
+import entity.UserFactory;
+// TEMP //
+import temp_data_access_TAM.FileUserDataAccessObject;
+
 
 
 public class AppBuilder {
-
-    private final JPanel mainWindow = new JPanel();
-    private final CardLayout mainLayout = new CardLayout();
-    
-    final PredictionFactory predictionFactory = new PredictionFactory();
+    private final JPanel cardPanel = new JPanel();
+    private final CardLayout cardLayout = new CardLayout();
     final UserFactory userFactory = new UserFactory();
-    private CreatePredictionView createPredictionView;
-    private CreatePredictionViewModel createPredictionViewModel;
-    private UserDataAccessObject userDataAccessObject;
+
+    //TEMP//
+    // private final FileUserDataAccessObject userDataAccessObject =
+    //         new FileUserDataAccessObject("temp_data_storage_TAM.csv", userFactory);
 
     final ViewManagerModel viewManagerModel = new ViewManagerModel();
-    ViewManager viewManager = new ViewManager(mainWindow, mainLayout, viewManagerModel);
-    
+    ViewManager viewManager = new ViewManager(cardPanel, cardLayout, viewManagerModel);
+
+    private Database database = new Database();
+    private UserDataAccessObject userDataAccessObject = new UserDataAccessObject(database.getDatabase());
     private SignupView signupView;
     private SignupViewModel signupViewModel;
+    private LoginView loginView;
     private LoginViewModel loginViewModel;
-    // private LoggedInViewModel loggedInViewModel;
-    // private LoggedInView loggedInView;
-    // private LoginView loginView;
 
-    public AppBuilder(){ 
-        mainWindow.setLayout(mainLayout); 
-    }
-    
-    // public AppBuilder addSignUpView(){
-        // throw new UnsupportedOperationException("Not implemented yet");
-    // }
-
-    public AppBuilder addSignInView(){
-        throw new UnsupportedOperationException("Not implemented yet");
-    }
-
-    public AppBuilder addDashboardView(){
-        throw new UnsupportedOperationException("Not implemented yet");
-    }
-    public AppBuilder addCreatePredictionView(){
-        createPredictionViewModel = new CreatePredictionViewModel();
-        createPredictionView = new CreatePredictionView(createPredictionViewModel);
-        mainWindow.add(createPredictionView);
-        return this;
-    }
-
-    public AppBuilder addSignupView(){
+    public AppBuilder addSignupView() {
         signupViewModel = new SignupViewModel();
         signupView = new SignupView(signupViewModel);
-
-        // SignupController signupController = new SignupController(signupInteractor);
-        // SignupView signupView = new SignupView(signupController);   
-        mainWindow.add(signupView);
+        cardPanel.add(signupView, SignupViewModel.VIEW_NAME);
         return this;
+    }
+
+    public AppBuilder addLoginView() {
+        loginViewModel = new LoginViewModel();
+        loginView = new LoginView(loginViewModel);
+        cardPanel.add(loginView, LoginViewModel.VIEW_NAME);
+        return this;
+    }
+
+    public AppBuilder() {
+        cardPanel.setLayout(cardLayout);
     }
 
     public AppBuilder addSignupUseCase() {
-        final SignupOutputBoundary signupOutputBoundary = new SignupPresenter(viewManagerModel,
-                signupViewModel, loginViewModel);
-        final SignupInputBoundary userSignupInteractor = new SignupInteractor(
-                userDataAccessObject /*, signupOutputBoundary, userFactory*/);
+        final SignupOutputBoundary signupOutputBoundary =
+                new SignupPresenter(viewManagerModel,
+                        signupViewModel, loginViewModel);
 
-        SignupController controller = new SignupController(userSignupInteractor);
-        signupView.setSignupController(controller);
+        final SignupInputBoundary signupInteractor =
+                new SignupInteractor(
+                        userDataAccessObject,
+                        signupOutputBoundary,
+                        userFactory);
+
+        SignupController signupController =
+                new SignupController(signupInteractor);
+
+        signupView.setSignupController(signupController);
         return this;
     }
 
-    public AppBuilder addCreatePredictionUseCase(){
-        throw new UnsupportedOperationException("Not implemented yet");
-    }    
+    public AppBuilder addLoginUseCase() {
+        final LoginOutputBoundary loginOutputBoundary =
+                new LoginPresenter(viewManagerModel, loginViewModel);
+
+        final LoginInputBoundary loginInteractor =
+                new LoginInteractor(userDataAccessObject, loginOutputBoundary);
+
+        LoginController loginController =
+                new LoginController(loginInteractor);
+
+        loginView.setLoginController(loginController);
+        return this;
+    }
 
     public JFrame build() {
         final JFrame application = new JFrame("UofT Polymarket");
         application.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-    
 
-        // Creates sign up interactor, controller to the interactor, view to the controller
-        application.add(mainWindow);  
-        application.setSize(550, 250);
-        application.setLocation(0,0);
-
+        application.add(cardPanel);
 
         viewManagerModel.setState(SignupViewModel.VIEW_NAME);
         viewManagerModel.notifyViewChanged();
 
-        //application.setLocationRelativeTo(null);
         return application;
     }
 }

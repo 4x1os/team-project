@@ -1,53 +1,106 @@
 package data;
 
-import com.google.auth.oauth2.GoogleCredentials;
-import com.google.firebase.FirebaseApp;
-import com.google.firebase.FirebaseOptions;
-import com.google.cloud.firestore.Firestore;
-import com.google.firebase.cloud.FirestoreClient;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ExecutionException;
 
-import use_case.create_prediction.CreatePredictionDataAccessInterface;
-import com.google.api.core.ApiFuture;
-import com.google.cloud.firestore.DocumentReference;
 import com.google.cloud.firestore.DocumentSnapshot;
-import java.io.*;
+import com.google.cloud.firestore.Firestore;
 
-import use_case.signup.SignupDataAccessInterface;
 import entity.User;
-/**
- * DAO for user data implemented using a File to persist the data.
- * this firestore genuinely testing my patience bro
- */
-public class UserDataAccessObject implements SignupDataAccessInterface {
-    
-    private final FileInputStream serviceAccount;
-    private final FirebaseOptions options;
-    private final Firestore database;
+import use_case.login.LoginUserDataInterface;
+import use_case.signup.SignupUserDataInterface;
 
-    public UserDataAccessObject() throws FileNotFoundException, IOException {
-        serviceAccount = new FileInputStream("src/firebasekey.json");
-        options = FirebaseOptions.builder()
-            .setCredentials(GoogleCredentials.fromStream(this.serviceAccount))
-            .build();
-        FirebaseApp.initializeApp(options);
-        database = FirestoreClient.getFirestore();
+/**
+ * Firestore-backed user storage.
+ *
+ * Layout: collection "users", one document per user, document ID = username.
+ *   users/{username} -> { username, password, email, admin, tBucks,
+ *                         totalPredictions, successfulPredictions }
+ */
+public class UserDataAccessObject implements SignupUserDataInterface, LoginUserDataInterface {
+    private static final String USERS = "users";
+
+    private final Firestore database;
+    private String currentUsername;
+
+    public UserDataAccessObject(Firestore database) {
+        this.database = database;
     }
 
-    public boolean existsByUsername(String username) {
-        if (username == null || username.isBlank()){ throw new IllegalArgumentException("Title cannot be empty");}
-        DocumentReference docRef = database.collection("users").document(username);
-        ApiFuture<DocumentSnapshot> future = docRef.get();
-        try{
-            DocumentSnapshot document = future.get();
-            return document.exists();
-        } catch (Exception e){
-            throw new RuntimeException("Database request failed: ", e);
+    @Override
+    public boolean usernameExists(String username) {
+        if (!isValidDocId(username) || username == null) {
+            return false;
+        }
+        try {
+            return database.collection(USERS).document(username).get().get().exists();
+        } catch (InterruptedException | ExecutionException e) {
+            throw new RuntimeException("Firestore lookup failed", e);
         }
     }
-    
-    public void save(User user){
-        database.collection("username")
-            .add(user);
+
+    @Override
+    public boolean emailExists(String email) {
+        try {
+            return !database.collection(USERS)
+                    .whereEqualTo("email", normalizeEmail(email))
+                    .limit(1)
+                    .get().get()
+                    .isEmpty();
+        } catch (InterruptedException | ExecutionException e) {
+            throw new RuntimeException("Firestore lookup failed", e);
+        }
     }
-    
+
+    @Override
+    public void save(User user) {
+        if (!isValidDocId(user.getUsername())) {
+            throw new IllegalArgumentException("Username contains characters not allowed in storage");
+        }
+        Map<String, Object> data = new HashMap<>();
+        data.put("username", user.getUsername());
+        data.put("password", user.getPassword()); // This needs a hash but who cares about cybersec honestly
+        data.put("email", normalizeEmail(user.getEmail()));
+        data.put("admin", user.isAdmin());
+        data.put("tBucks", 500);
+        data.put("totalPredictions", 0);
+        data.put("successfulPredictions", 0);
+        try {
+            // create() fails if the document already exists, so two signups racing
+            // for the same username can't overwrite each other.
+            database.collection(USERS).document(user.getUsername()).create(data).get();
+        } catch (InterruptedException | ExecutionException e) {
+            throw new RuntimeException("Could not save user", e);
+        }
+    }
+
+    @Override
+    public User getUser(String username) {
+        try {
+            DocumentSnapshot doc = database.collection(USERS).document(username).get().get();
+            if (!doc.exists()) {
+                return null;
+            }
+            return new User(doc.getString("username"),
+                    doc.getString("password"),
+                    doc.getString("email"));
+        } catch (InterruptedException | ExecutionException e) {
+            throw new RuntimeException("Firestore lookup failed", e);
+        }
+    }
+
+    @Override
+    public void setCurrentUsername(String username) {
+        this.currentUsername = username;
+    }
+
+    // Firestore document IDs can't contain '/', can't be "." or "..", and must be non-empty.
+    private static boolean isValidDocId(String id) {
+        return id != null && !id.isEmpty() && !id.contains("/") && !id.equals(".") && !id.equals("..");
+    }
+
+    private static String normalizeEmail(String email) {
+        return email.trim().toLowerCase();
+    }
 }

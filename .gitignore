@@ -3,8 +3,8 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
-### Firebase Key ###
-src/firebasekey.json
+# security key
+**/java207key.json
 
 ### IntelliJ IDEA ###
 .idea/modules.xml
@@ -14,6 +14,8 @@ src/firebasekey.json
 *.iws
 *.iml
 *.ipr
+
+
 
 ### Eclipse ###
 .apt_generated
