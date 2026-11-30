@@ -111,7 +111,7 @@ public class FriendManager {
         } else {
             this.addFriend(name);
             name.getFriendManager().addFriend(this.user);
-            this.getIncomingRequest(name).updateFriendRequest(true);
+//            this.getIncomingRequest(name).updateFriendRequest(true);
             this.deleteIncomingRequest(name);
             name.getFriendManager().deletePendingRequest(this.user);
         }
