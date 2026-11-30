@@ -11,7 +11,7 @@ import com.google.firebase.cloud.FirestoreClient;
 
 public class Database {
 
-    private static final String KEY_PATH = "src/main/java207key.json";
+    private static final String KEY_PATH = "src/main/java/java207key.json";
 
     private final Firestore database;
 
