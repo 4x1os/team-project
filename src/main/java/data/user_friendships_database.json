@@ -1,0 +1,32 @@
+{
+  "frienshipmapping":[
+    {
+      "user": "Aang",
+      "friends": [
+        "Katara",
+        "Sokka",
+        "Toph"
+      ]
+    },
+    {
+      "user": "Katara",
+      "friends": [
+        "Aang",
+        "Toph"
+      ]
+    },
+    {
+      "user": "Toph",
+      "friends": [
+        "Aang",
+        "Katara"
+      ]
+    },
+    {
+      "user": "Sokka",
+      "friends": [
+        "Aang"
+      ]
+    }
+  ]
+}
