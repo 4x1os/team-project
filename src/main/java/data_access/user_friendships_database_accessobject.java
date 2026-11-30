@@ -133,10 +133,11 @@ public class user_friendships_database_accessobject implements FriendRequestInte
     @Override
     public User getFriend(String username) {
         Database base = loadDatabase();
+        FileUserDataAccessObject perturbed = new FileUserDataAccessObject(csvPath, userFactory);
         FriendDetails data = getUserFriendshipData(this.currUser, base);
         for (String name : data.friendlist) {
             if (name.equals(username)) {
-                return ... // TODO: sync using getting user from USER DAO to be implemented
+                return perturbed.getUser(username); // TODO: sync using getting user from USER DAO to be implemented
             }
         }
         return null;
@@ -153,40 +154,119 @@ public class user_friendships_database_accessobject implements FriendRequestInte
 
     @Override
     public void removeFriend(String username) {
-
+        Database base = loadDatabase();
+        try {
+            FriendDetails u1 = getUserFriendshipData(this.currUser, base);
+            for (int i = 0; i < u1.friendlist.size(); i++) {
+                if (u1.friendlist.get(i).equals(username)) {
+                    u1.friendlist.remove(i);
+                    break;
+                }
+            }
+            FriendDetails u2 = getUserFriendshipData(username, base);
+            for (int i = 0; i < u2.friendlist.size(); i++) {
+                if (u2.friendlist.get(i).equals(this.currUser)) {
+                    u2.friendlist.remove(i);
+                    break;
+                }
+            }
+        } catch (IllegalArgumentException excep) {
+            throw new IllegalArgumentException("Cannot find this friend"+username);
+        }
     }
 
     @Override
     public ArrayList<User> getPendingRequests() {
-        return null;
+        Database base = loadDatabase();
+        FileUserDataAccessObject perturbed = new FileUserDataAccessObject(csvPath, userFactory);
+        ArrayList<String> pendingList = getUserFriendshipData(this.currUser, base).pendingRequests;
+        ArrayList<User> retList = new ArrayList<User>;
+        for (String s : pendingList) {
+            retList.add(perturbed.getUser(s));
+        }
+        return retList;
     }
 
     @Override
     public ArrayList<User> getIncomingRequests() {
-        return null;
+        Database base = loadDatabase();
+        FileUserDataAccessObject perturbed = new FileUserDataAccessObject(csvPath, userFactory);
+        ArrayList<String> incomingList = getUserFriendshipData(this.currUser, base).incomingRequests;
+        ArrayList<User> retList = new ArrayList<User>;
+        for (String s : incomingList) {
+            retList.add(perturbed.getUser(s));
+        }
+        return retList;
     }
 
     @Override
     public void cancelPendingRequest(String username) {
-
+        Database base = loadDatabase();
+        ArrayList<String> pendingList = getUserFriendshipData(this.currUser, base).pendingRequests;
+        for (int i = 0; i < pendingList.size(); i++) {
+            if (pendingList.get(i).equals(username)) {
+                pendingList.remove(i);
+                break;
+            }
+        }
+        ArrayList<String> incomingList = getUserFriendshipData(username, base).incomingRequests;
+        for (int i = 0; i < incomingList.size(); i++) {
+            if (incomingList.get(i).equals(this.currUser)) {
+                incomingList.remove(i);
+                return;
+            }
+        }
     }
 
     @Override
-    public void acceptIncomingRequest(String username) {
-
+    public void acceptIncomingRequest(String username) { // TODO: there has to be a better way to implement this bruh
+        // remove friend request
+        Database base = loadDatabase();
+        FriendDetails u1 = getUserFriendshipData(this.currUser, base);
+        for (int i = 0; i < u1.pendingRequests.size(); i++) {
+            if (u1.pendingRequests.get(i).equals(username)) {
+                u1.pendingRequests.remove(i);
+                break;
+            }
+        }
+        FriendDetails u2 = getUserFriendshipData(username, base);
+        for (int i = 0; i < u2.incomingRequests.size(); i++) {
+            if (u2.incomingRequests.get(i).equals(this.currUser)) {
+                u2.incomingRequests.remove(i);
+                return;
+            }
+        }
+        // update friend list
+        u1.friendlist.add(username);
+        u2.friendlist.add(this.currUser);
     }
 
     @Override
-    public void rejectIncomingRequest(String username) {
-
+    public void rejectIncomingRequest(String username) {  // TODO: ts is the same body :(
+        Database base = loadDatabase();
+        ArrayList<String> incomingList = getUserFriendshipData(this.currUser, base).incomingRequests;
+        for (int i = 0; i < incomingList.size(); i++) {
+            if (incomingList.get(i).equals(username)) {
+                incomingList.remove(i);
+                break;
+            }
+        }
+        ArrayList<String> pendingRequests = getUserFriendshipData(username, base).pendingRequests;
+        for (int i = 0; i < pendingRequests.size(); i++) {
+            if (pendingRequests.get(i).equals(this.currUser)) {
+                pendingRequests.remove(i);
+                return;
+            }
+        }
     }
-
-    @Override
+    @Override // TODO: work in progress - need to update User DAO
     public FriendRequest getPendingRequest(String username) {
-        return null;
+//        Database base = loadDatabase();
+//        FriendDetails u1 = getUserFriendshipData(this.currUser, base);
+//        return
     }
 
-    @Override
+    @Override // TODO: work in progress - need to update User DAO
     public FriendRequest getIncomingRequest(String username) {
         return null;
     }
