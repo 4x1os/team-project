@@ -2,6 +2,8 @@ package app;
 
 import javax.swing.*;
 import java.awt.CardLayout;
+
+import use_case.login.LoginUserDataInterface;
 import view.ViewManager;
 import view.SignupView;
 import view.LoginView;
@@ -90,9 +92,13 @@ public class AppBuilder {
     public AppBuilder addLoginUseCase() {
         final LoginOutputBoundary loginOutputBoundary =
                 new LoginPresenter(viewManagerModel, loginViewModel);
+
         final LoginInputBoundary loginInteractor =
-                new LoginInteractor(loginOutputBoundary);
-        LoginController loginController = new LoginController(loginInteractor);
+                new LoginInteractor(userDataAccessObject, loginOutputBoundary);
+
+        LoginController loginController =
+                new LoginController(loginInteractor);
+
         loginView.setLoginController(loginController);
         return this;
     }
