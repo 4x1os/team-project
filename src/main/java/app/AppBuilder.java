@@ -3,7 +3,6 @@ package app;
 import javax.swing.*;
 import java.awt.CardLayout;
 
-import use_case.login.LoginUserDataInterface;
 import view.ViewManager;
 import view.SignupView;
 import view.LoginView;
