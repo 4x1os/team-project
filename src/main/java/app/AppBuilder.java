@@ -8,6 +8,9 @@ import view.ViewManager;
 import view.SignupView;
 import view.LoginView;
 
+import data.Database;
+import data.UserDataAccessObject;
+
 import interface_adapter.ViewManagerModel;
 
 import interface_adapter.signup.SignupController;
@@ -41,13 +44,14 @@ public class AppBuilder {
     final UserFactory userFactory = new UserFactory();
 
     //TEMP//
-    private final FileUserDataAccessObject userDataAccessObject =
-            new FileUserDataAccessObject("temp_data_storage_TAM.csv", userFactory);
+    // private final FileUserDataAccessObject userDataAccessObject =
+    //         new FileUserDataAccessObject("temp_data_storage_TAM.csv", userFactory);
 
     final ViewManagerModel viewManagerModel = new ViewManagerModel();
     ViewManager viewManager = new ViewManager(cardPanel, cardLayout, viewManagerModel);
 
-
+    private Database database = new Database();
+    private UserDataAccessObject userDataAccessObject = new UserDataAccessObject(database.getDatabase());
     private SignupView signupView;
     private SignupViewModel signupViewModel;
     private LoginView loginView;
