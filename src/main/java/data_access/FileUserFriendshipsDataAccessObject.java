@@ -1,0 +1,121 @@
+package data_access;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import entity.User;
+import temp_data_access_TAM.FileUserDataAccessObject;
+import use_case.friend_list.FriendListDataInterface;
+import use_case.friend_request.FriendRequestInterface;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+
+public class FileUserFriendshipsDataAccessObject implements FriendRequestInterface, FriendListDataInterface {
+    private final String currUser;
+    private final Gson gson;
+    private final Path dataFilePath;
+    private final FileUserDataAccessObject userdataDAO;
+
+    public FileUserFriendshipsDataAccessObject(String username, String filename, FileUserDataAccessObject data) {
+        this.currUser = username;
+        this.gson = new GsonBuilder().create();
+        this.dataFilePath = Paths.get(filename);
+        this.userdataDAO = data;
+        createFile();
+    }
+
+    /**
+     * The data recorded for each user.
+     * Each user has their respective FriendDetail object.
+     */
+    private static class FriendDetails {
+        String username;
+        ArrayList<String> friendlist = new ArrayList<>();
+        ArrayList<String> pendingRequests = new ArrayList<>();
+        ArrayList<String> incomingRequests = new ArrayList<>();
+
+        FriendDetails(String username) {
+            this.username = username;
+        }
+    }
+
+    /**
+     * Master list of the data recorded for each user (ie. all FriendDetails objects)
+     */
+    private static class Database {
+        ArrayList<FriendDetails> MasterFriendData = new ArrayList<>();
+    }
+
+    /**
+     * Creates file to store data in.
+     */
+    private void createFile() {
+        try {
+            if (dataFilePath.getParent() != null) {
+                Files.createDirectories(dataFilePath.getParent());
+            }
+            if (!Files.exists(dataFilePath)) {
+                updateDatabase(new Database());
+            }
+        } catch (IOException excep) {
+            throw new RuntimeException("Could not create database", excep);
+        }
+    }
+
+    /**
+     * Saves the database as a JSON file.
+     * Allows for persistent memory between sessions.
+     */
+    private void updateDatabase(Database base) {
+        try (Writer writer = Files.newBufferedWriter(dataFilePath)) {
+            gson.toJson(base, writer); // i love you gson <3
+        } catch (IOException excep) {
+            throw new RuntimeException("Could not update database", excep);
+        }
+    }
+
+    /**
+     * Return database containing all the persistent friendship memory.
+     * Loaded at the beginning of each user session.
+     */
+    private Database loadDatabase() {
+        try (Reader reader = Files.newBufferedReader(dataFilePath)) {
+            Database base = gson.fromJson(reader, Database.class);
+            if (base == null) {
+                return new Database();
+            } else {
+                return base;
+            }
+        } catch (IOException excep) {
+            throw new RuntimeException("Could not load database", excep);
+        }
+    }
+
+    /**
+     * Returns the user's friendship details (friend list, pending requests, incoming requests)
+     * based on their username.
+     */
+    private FriendDetails getUserFriendshipData(String name, Database base) {
+        try {
+            for (FriendDetails data : base.MasterFriendData) {
+                if (data.username.equals(name)) {
+                    return data;
+                }
+            }
+
+        } catch (IllegalArgumentException excep) {
+            throw new IllegalArgumentException("Could not find user" + name);
+        }
+    }
+
+    public ArrayList<User> getFriendList() {
+        Database base = loadDatabase();
+        ArrayList<String> list = getUserFriendshipData(this.currUser, base).friendlist;
+        ArrayList<User> retlist = new ArrayList<>();
+        for (String s : list) { retlist.add(this.userdataDAO.getUser(s)); }
+        return retlist;
+    }
+}

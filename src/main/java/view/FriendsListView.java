@@ -9,7 +9,7 @@ import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 
 import entity.User;
-import interface_adapter.friend_system.FriendlistController;
+import interface_adapter.friend_system.FriendListController;
 
 // is case senseitive
 public class FriendsListView extends JPanel {
@@ -17,11 +17,11 @@ public class FriendsListView extends JPanel {
     private final JButton searchButton;
     private JList<User> friendsGUIDisplay;
     private final DefaultListModel<User> friendsModel; // updates swing when components change
-    private final FriendlistController friendslistcontroller;
+    private final FriendListController friendslistcontroller;
     private ArrayList<User> friendUsers = new ArrayList<>(); // TODO: change to draw from database insead
     private final ArrayList<String> suggestedFriendNames = new ArrayList<>();
 
-    public FriendsListView(FriendlistController friendslistcontroller) {
+    public FriendsListView(FriendListController friendslistcontroller) {
         this.friendslistcontroller = friendslistcontroller;
         setLayout(new BorderLayout(10,10));
         // initialise parts of the view

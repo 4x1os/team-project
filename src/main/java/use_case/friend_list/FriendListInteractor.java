@@ -1,35 +1,23 @@
 package use_case.friend_list;
-
+import data_access.FileUserFriendshipsDataAccessObject;
 import entity.User;
+import java.util.ArrayList;
 
 public class FriendListInteractor implements FriendListInputBoundary {
-    @Override
-    public void SortByDate(FriendListInputData list) {
+    private final FileUserFriendshipsDataAccessObject userfriendDAO;
+    private final FriendListOutputBoundary outputBoundary;
 
+    public FriendListInteractor(
+            FileUserFriendshipsDataAccessObject userfriendDAO,
+            FriendListOutputBoundary outputBoundary) {
+        this.userfriendDAO = userfriendDAO;
+        this.outputBoundary = outputBoundary;
     }
 
     @Override
-    public void SortAlphabetically(FriendListInputData list) {
-
-    }
-
-    @Override
-    public void SortByRelevancy(FriendListInputData list) {
-
-    }
-
-    @Override
-    public void DeleteFriend(FriendListInputData list, User friend) {
-
-    }
-
-    @Override
-    public void SuggestedPeople(FriendListInputData list) {
-
-    }
-
-    @Override
-    public void ViewFriendPoints(FriendListInputData list, User friend) {
-
+    public void execute(FriendListInputData input) {
+        ArrayList<User> friends = this.userfriendDAO.getFriendList();
+        FriendListOutputData outputData = new FriendListOutputData(friends);
+        this.outputBoundary.prepareSuccessView(outputData);
     }
 }
