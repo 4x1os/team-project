@@ -3,6 +3,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import entity.FriendRequest;
 import entity.User;
+import entity.UserFactory;
 import use_case.friend_list.FriendListDataInterface;
 import use_case.friend_list.FriendListInputBoundary;
 import use_case.friend_request.FriendRequestInputBoundary;
@@ -19,6 +20,7 @@ import temp_data_access_TAM.FileUserDataAccessObject;
 
 // TODO: fix the style of the file name. i think something has to be capitalised idk
 // TODO: exeption for when currUser does not exist in user database
+// TODO: test, impleementations fo getUser are placeholders
 public class user_friendships_database_accessobject implements FriendRequestInterface, FriendListDataInterface {
     private final String currUser;
     private final Gson gson;
@@ -133,7 +135,7 @@ public class user_friendships_database_accessobject implements FriendRequestInte
     @Override
     public User getFriend(String username) {
         Database base = loadDatabase();
-        FileUserDataAccessObject perturbed = new FileUserDataAccessObject(csvPath, userFactory);
+        FileUserDataAccessObject perturbed = new FileUserDataAccessObject("data/userdata_fake.csv", new UserFactory());
         FriendDetails data = getUserFriendshipData(this.currUser, base);
         for (String name : data.friendlist) {
             if (name.equals(username)) {
@@ -178,9 +180,9 @@ public class user_friendships_database_accessobject implements FriendRequestInte
     @Override
     public ArrayList<User> getPendingRequests() {
         Database base = loadDatabase();
-        FileUserDataAccessObject perturbed = new FileUserDataAccessObject(csvPath, userFactory);
+        FileUserDataAccessObject perturbed = new FileUserDataAccessObject("data/userdata_fake.csv", new UserFactory());
         ArrayList<String> pendingList = getUserFriendshipData(this.currUser, base).pendingRequests;
-        ArrayList<User> retList = new ArrayList<User>;
+        ArrayList<User> retList = new ArrayList<User>();
         for (String s : pendingList) {
             retList.add(perturbed.getUser(s));
         }
@@ -190,9 +192,9 @@ public class user_friendships_database_accessobject implements FriendRequestInte
     @Override
     public ArrayList<User> getIncomingRequests() {
         Database base = loadDatabase();
-        FileUserDataAccessObject perturbed = new FileUserDataAccessObject(csvPath, userFactory);
+        FileUserDataAccessObject perturbed = new FileUserDataAccessObject("data/userdata_fake.csv", new UserFactory());
         ArrayList<String> incomingList = getUserFriendshipData(this.currUser, base).incomingRequests;
-        ArrayList<User> retList = new ArrayList<User>;
+        ArrayList<User> retList = new ArrayList<User>();
         for (String s : incomingList) {
             retList.add(perturbed.getUser(s));
         }
@@ -263,7 +265,7 @@ public class user_friendships_database_accessobject implements FriendRequestInte
     public FriendRequest getPendingRequest(String username) {
 //        Database base = loadDatabase();
 //        FriendDetails u1 = getUserFriendshipData(this.currUser, base);
-//        return
+        return null;
     }
 
     @Override // TODO: work in progress - need to update User DAO

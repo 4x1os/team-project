@@ -4,7 +4,10 @@ import entity.FriendRequest;
 
 public class FriendlistController {
 
-    public void execute() {};
+    /**
+     * Execute use case for friendlist
+     */
+    public void execute(n) {};
     public void switchToRequestsView() {};
     public void switchToListView() {};
 }

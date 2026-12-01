@@ -24,7 +24,6 @@ public class FriendsListView extends JPanel {
     public FriendsListView(FriendlistController friendslistcontroller) {
         this.friendslistcontroller = friendslistcontroller;
         setLayout(new BorderLayout(10,10));
-
         // initialise parts of the view
         // search
         searchName = createSearchField(suggestedFriendNames);
