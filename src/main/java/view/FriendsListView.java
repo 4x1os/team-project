@@ -11,26 +11,69 @@ import java.util.ArrayList;
 import entity.User;
 import interface_adapter.friend_system.FriendlistController;
 
+// is case senseitive
 public class FriendsListView extends JPanel {
     private final JTextField searchName;
     private final JButton searchButton;
-    private JList friendslist;
-
+    private JList<User> friendsGUIDisplay;
+    private final DefaultListModel<User> friendsModel; // updates swing when components change
     private final FriendlistController friendslistcontroller;
-    private ArrayList<User> friendlist = new ArrayList<>();
+    private ArrayList<User> friendUsers = new ArrayList<>(); // TODO: change to draw from database insead
+    private final ArrayList<String> suggestedFriendNames = new ArrayList<>();
 
     public FriendsListView(FriendlistController friendslistcontroller) {
         this.friendslistcontroller = friendslistcontroller;
         setLayout(new BorderLayout(10,10));
 
-        searchName = createSearchField(new ArrayList<>());
-
+        // initialise parts of the view
+        // search
+        searchName = createSearchField(suggestedFriendNames);
         searchButton = new JButton("Search");
 
         JPanel searchPanel = new JPanel(new BorderLayout(5, 5));
         searchPanel.add(searchName, BorderLayout.CENTER);
         searchPanel.add(searchButton, BorderLayout.EAST);
         add(searchPanel, BorderLayout.NORTH);
+
+        //search button
+        searchButton.addActionListener(e -> {
+            String input = searchName.getText().trim();
+            friendslistcontroller.execute(input);
+        });
+
+        // friend list
+        friendsModel = new DefaultListModel<>(); // store friends as User objects
+        friendsGUIDisplay = new JList<>(friendsModel);
+        friendsGUIDisplay.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        friendsGUIDisplay.setCellRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(
+                JList<?> list, Object val, int index, boolean isSelected, boolean cellFocused
+            ) {
+            super.getListCellRendererComponent(
+                    list, val, index, isSelected, cellFocused
+            );
+            User u = (User) val;
+            setText(u.getUsername()); // display friend name
+            setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+            return this;
+                }
+            }
+        );
+        JScrollPane scroll = new JScrollPane(friendsGUIDisplay);
+        scroll.setBorder(BorderFactory.createTitledBorder("Friend List"));
+        add(scroll, BorderLayout.CENTER);
+    }
+
+    public void updateFriendList(ArrayList<User> friends) {
+        friendUsers.clear();
+        friendUsers.addAll(friends);
+        suggestedFriendNames.clear();
+        friendsModel.clear();
+        for (User user : friendUsers) {
+            suggestedFriendNames.add(user.getUsername());
+            friendsModel.addElement(user);
+        }
     }
 
     public static JTextField createSearchField(ArrayList<String> friends) {
@@ -47,25 +90,24 @@ public class FriendsListView extends JPanel {
         scroll.setBorder(null);
         drop.add(scroll);
 
-        Runnable commitSelection = () -> {
+        // pickSelection moves currently suggested selection into search field
+        Runnable pickSelection = () -> {
             String selected = suggestedFriends.getSelectedValue();
-
             if (selected != null) {
                 searchField.setText(selected);
                 drop.setVisible(false);
             }
         };
-
         suggestedFriends.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2) {
-                    commitSelection.run();
+                    pickSelection.run();
                 }
             }
-        }
-        );
+        });
 
+        // updates text field whenever user input changes
         searchField.getDocument().addDocumentListener(
                 new DocumentListener() {
                     private void updateSuggesinns() {
@@ -116,5 +158,4 @@ public class FriendsListView extends JPanel {
         );
         return searchField;
     }
-
 }
