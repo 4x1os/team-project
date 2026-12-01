@@ -11,6 +11,8 @@ import interface_adapter.create_prediction.CreatePredictionViewModel;
 import interface_adapter.dashboard.DashboardController;
 import interface_adapter.dashboard.DashboardPresenter;
 import interface_adapter.dashboard.DashboardViewModel;
+import interface_adapter.login.LoginViewModel;
+import interface_adapter.signup.SignupViewModel;
 import use_case.create_prediction.CreatePredictionDataAccessInterface;
 import use_case.create_prediction.CreatePredictionInputBoundary;
 import use_case.create_prediction.CreatePredictionInteractor;
@@ -18,13 +20,10 @@ import use_case.create_prediction.CreatePredictionOutputBoundary;
 import use_case.fetch_predictions.FetchPredictionsInputBoundary;
 import use_case.fetch_predictions.FetchPredictionsInteractor;
 import use_case.fetch_predictions.FetchPredictionsOutputBoundary;
-import view.CreatePredictionView;
-import view.DashboardView;
-import view.SignupView;
+import view.*;
 import interface_adapter.signup.SignupController;
 import use_case.signup.SignupInputBoundary;
 import use_case.signup.SignupInteractor;
-import view.ViewManager;
 
 import java.awt.*;
 
@@ -58,6 +57,12 @@ public class AppBuilder {
     private CreatePredictionViewModel createPredictionViewModel;
     private DashboardView dashboardView;
     private DashboardViewModel dashboardViewModel;
+    private SignupView signupView;
+    private SignupViewModel signupViewModel;
+    private LoginView loginView;
+    private LoginViewModel loginViewModel;
+    private LoggedinView loggedInView;
+
 
 
 
@@ -79,8 +84,17 @@ public class AppBuilder {
         return this;
     }
 
+
     public AppBuilder addSignupView(){
+        signupViewModel = new SignupViewModel();
+        signupView = new SignupView(signupViewModel);
+        mainWindow.add(signupView, "signup view");
         return this;
+    }
+
+    public AppBuilder addLoginView(){
+        loginViewModel = new LoginViewModel();
+        loginView = new LoginView(loginViewModel);
     }
 
 
