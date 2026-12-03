@@ -5,4 +5,6 @@ package use_case.friend_list;
  */
 public interface FriendListInputBoundary {
     void execute(FriendListInputData input);
+
+    void switchToRequestView();
 }

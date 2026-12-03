@@ -1,20 +1,16 @@
 package use_case.friend_request;
 
+/**
+ * Information needed for managing friend request use case.
+ */
 public class FriendRequestInputData {
-    private final String senderUsername;
-    private final String receiverUsername;
-//    private final String senderNote;
+    private final String requestRecipient;
+    private final String requestSender;
+    private final String action;
 
-    public FriendRequestInputData(String senderUsername, String receiverUsername, String senderNote) {
-        this.senderUsername = senderUsername;
-        this.receiverUsername = receiverUsername;
-//        this.senderNote = senderNote;
+    public FriendRequestInputData(String requestRecipient, String requestSender, String action) {
+        this.requestRecipient = requestRecipient;
+        this.requestSender = requestSender;
+        this.action = action;
     }
-
-    public String getSenderUsername() { return this.senderUsername; }
-
-    public String getReceiverUsername() { return this.receiverUsername; }
-
-//    public String getSenderNote() { return this.senderNote; }
-
 }

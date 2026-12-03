@@ -10,24 +10,31 @@ import java.util.ArrayList;
 
 import entity.User;
 import interface_adapter.friend_system.FriendListController;
+import interface_adapter.friend_system.FriendListViewModel;
 
 // is case senseitive
 public class FriendsListView extends JPanel {
     private final JTextField searchName;
-    private final JButton searchButton;
     private JList<User> friendsGUIDisplay;
     private final DefaultListModel<User> friendsModel; // updates swing when components change
     private final FriendListController friendslistcontroller;
     private ArrayList<User> friendUsers = new ArrayList<>(); // TODO: change to draw from database insead
     private final ArrayList<String> suggestedFriendNames = new ArrayList<>();
 
-    public FriendsListView(FriendListController friendslistcontroller) {
+    public FriendsListView(
+            FriendListController friendslistcontroller,
+            FriendListViewModel friendlistvm) {
         this.friendslistcontroller = friendslistcontroller;
+        friendlistvm.addPropertyChangeListener(evt -> {
+            if ("friends".equals(evt.getPropertyName())) {
+                updateFriendList(friendlistvm.getFriends());
+            }
+        });
         setLayout(new BorderLayout(10,10));
         // initialise parts of the view
         // search
         searchName = createSearchField(suggestedFriendNames);
-        searchButton = new JButton("Search");
+        JButton searchButton = new JButton("Search");
 
         JPanel searchPanel = new JPanel(new BorderLayout(5, 5));
         searchPanel.add(searchName, BorderLayout.CENTER);
