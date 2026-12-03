@@ -1,6 +1,7 @@
 package view;
 
 import interface_adapter.ViewManagerModel;
+import interface_adapter.create_prediction.CreatePredictionViewModel;
 import interface_adapter.dashboard.DashboardController;
 import interface_adapter.dashboard.DashboardState;
 import interface_adapter.dashboard.DashboardViewModel;
@@ -27,7 +28,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         move = new JButton("switch screen");
 
         move.addActionListener(e ->{
-            this.viewManagerModel.setView("prediction view");
+            this.viewManagerModel.setState(CreatePredictionViewModel.VIEW_NAME);
             this.viewManagerModel.notifyViewChanged();
         });
 

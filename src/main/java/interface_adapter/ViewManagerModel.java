@@ -10,7 +10,7 @@ public class ViewManagerModel {
 
     public String getViewName() { return this.currentViewName; }
 
-    public void setView(String newViewName) { this.currentViewName = newViewName; }
+    public void setState(String newViewName) { this.currentViewName = newViewName; }
 
     public void notifyViewChanged() { listener.viewChanged(); }
 
