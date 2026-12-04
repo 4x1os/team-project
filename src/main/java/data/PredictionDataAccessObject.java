@@ -1,37 +1,37 @@
 package data;
 
 import com.google.auth.oauth2.GoogleCredentials;
+import com.google.cloud.firestore.*;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
-import com.google.cloud.firestore.Firestore;
 import com.google.firebase.cloud.FirestoreClient;
 
+import entity.PredictionOption;
 import use_case.create_prediction.CreatePredictionDataAccessInterface;
 import com.google.api.core.ApiFuture;
-import com.google.cloud.firestore.DocumentReference;
-import com.google.cloud.firestore.DocumentSnapshot;
+
 import java.io.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutionException;
 
 import entity.Prediction;
+import use_case.delete_prediction.DeletePredictionDataAccessInterface;
+import use_case.fetch_predictions.FetchPredictionsDataAccessInterface;
 
 /**
  * DAO for user data implemented using a File to persist the data.
  * this firestore genuinely testing my patience bro
  */
-public class PredictionDataAccessObject implements CreatePredictionDataAccessInterface {
-    
-    private final FileInputStream serviceAccount;
-    private final FirebaseOptions options;
+public class PredictionDataAccessObject implements CreatePredictionDataAccessInterface, FetchPredictionsDataAccessInterface, DeletePredictionDataAccessInterface {
+    private static final String PREDICTIONS = "predictions";
+
     private final Firestore database;
 
-    public PredictionDataAccessObject() throws FileNotFoundException, IOException {
-        serviceAccount = new FileInputStream("src/firebasekey.json");
-        options = FirebaseOptions.builder()
-            .setCredentials(GoogleCredentials.fromStream(this.serviceAccount))
-            .build();
-        FirebaseApp.initializeApp(options);
-        database = FirestoreClient.getFirestore();
-    }
+    public PredictionDataAccessObject(Firestore database) { this.database = database; }
+
 
     public boolean existsByTitle(String title) {
         if (title == null || title.isBlank()){ throw new IllegalArgumentException("Title cannot be empty");}
@@ -46,8 +46,74 @@ public class PredictionDataAccessObject implements CreatePredictionDataAccessInt
     }
     
     public void save(Prediction prediction){
-        database.collection("predictions")
-            .add(prediction);
+        if (!isValidDocId(prediction.getTitle())) {
+            throw new IllegalArgumentException("Prediction title contains characters not allowed in storage.");
+        }
+        Map<String, Object> data = new HashMap<>();
+        data.put("title", prediction.getTitle());
+        data.put("description", prediction.getDescription());
+        PredictionOption option1 = prediction.getOptions().get(0);
+        PredictionOption option2 = prediction.getOptions().get(1);
+        data.put("option1title",option1.getText());
+        data.put("option2title",option2.getText());
+        data.put("option1users",new ArrayList<String>().addAll(option1.getVoterIds()));
+        data.put("option2users",new ArrayList<String>().addAll(option2.getVoterIds()));
+
+        try {
+            database.collection(PREDICTIONS).document(prediction.getTitle()).create(data).get();
+        } catch (InterruptedException | ExecutionException e) {
+            throw new RuntimeException("Could not save prediction", e);
+        }
     }
-    
+
+    public List<Prediction> fetch(){
+        List<Prediction> result = new ArrayList<>();
+
+        try {
+            QuerySnapshot collection = database.collection(PREDICTIONS).get().get();
+
+            List<QueryDocumentSnapshot> documents = collection.getDocuments();
+
+            for (QueryDocumentSnapshot doc : documents){
+                PredictionOption option1 = new PredictionOption(doc.getString("option1title"));
+                PredictionOption option2 = new PredictionOption(doc.getString("option2title"));
+                List<String> option1users = new ArrayList<>();
+                if (!(doc.get("option1users").equals(false))){
+                    option1users = (List<String>) doc.get("option1users");
+                }
+                List<String> option2users = new ArrayList<>();
+                if (!(doc.get("option2users").equals(false))){
+                    option2users = (List<String>) doc.get("option2users");
+                }
+                for (String user : option1users){
+                    option1.addVote(user);
+                }
+                for (String user : option2users){
+                    option2.addVote(user);
+                }
+                List<PredictionOption> optionsList = new ArrayList<>();
+                optionsList.add(option1);
+                optionsList.add(option2);
+                result.add(new Prediction(doc.getString("title"),
+                        doc.getString("description"),
+                        optionsList));
+
+            }
+
+        } catch (InterruptedException | ExecutionException e) {
+            throw new RuntimeException("Firestore lookup failed", e);
+        }
+
+
+        return result;
+    }
+
+    public void delete(Prediction prediction){
+
+    }
+
+
+    private static boolean isValidDocId(String id) {
+        return id != null && !id.isEmpty() && !id.contains("/") && !id.equals(".") && !id.equals("..");
+    }
 }

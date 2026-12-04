@@ -30,7 +30,7 @@ public class LoginInteractor implements LoginInputBoundary {
             loginPresenter.prepareFailView("Incorrect password");
         }
         else { //TEMP HOLDER
-            loginPresenter.prepareFailView("Credentials Verified");
+            loginPresenter.prepareSuccessView(new LoginOutputData(username));
         }
     }
 
