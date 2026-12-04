@@ -55,17 +55,7 @@ public class AppBuilder {
 
     //THIS NEEDS TO BE A DATA ACCESS OBJECT. ONCE IMPLEMENTED. DONT FORGET.
 
-    private CreatePredictionDataAccessInterface predictionDataAccessObject = new CreatePredictionDataAccessInterface() {
-        @Override
-        public boolean existsByTitle(String title) {
-            return false;
-        }
-
-        @Override
-        public void save(Prediction prediction) {
-
-        }
-    };
+    private PredictionDataAccessObject predictionDataAccessObject = new PredictionDataAccessObject(database.getDatabase());
 
     private UserDataAccessObject userDataAccessObject = new UserDataAccessObject(database.getDatabase());
 
@@ -154,7 +144,7 @@ public class AppBuilder {
         final FetchPredictionsOutputBoundary fetchPredictionsOutputBoundary =
                 new DashboardPresenter(dashboardViewModel);
         final FetchPredictionsInputBoundary fetchPredictionsInteractor =
-                new FetchPredictionsInteractor(fetchPredictionsOutputBoundary);
+                new FetchPredictionsInteractor(fetchPredictionsOutputBoundary, predictionDataAccessObject);
         DashboardController controller = new DashboardController(fetchPredictionsInteractor);
         dashboardView.setDashboardController(controller);
         return this;

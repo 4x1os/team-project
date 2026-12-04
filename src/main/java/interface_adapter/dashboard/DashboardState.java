@@ -1,11 +1,14 @@
 package interface_adapter.dashboard;
 
+import entity.Prediction;
+
 import java.util.ArrayList;
+import java.util.List;
 
 public class DashboardState {
-    private ArrayList<Object> list = new ArrayList<Object>();
+    private List<Prediction> list = new ArrayList<Prediction>();
 
-    public ArrayList<Object> getPredictions() { return list; }
+    public List<Prediction> getPredictions() { return list; }
 
-    public void setPredictions(ArrayList<Object> list) { this.list = list; }
+    public void setPredictions(List<Prediction> list) { this.list = list; }
 }

@@ -14,7 +14,11 @@ public class DashboardPresenter implements FetchPredictionsOutputBoundary {
 
     @Override
     public void prepareSuccessView(FetchPredictionsOutputData outputData){
-        System.out.println("yeah that did something");
+        final DashboardState state = dashboardViewModel.getState();
+
+        state.setPredictions(outputData.getPredictions());
+
+        dashboardViewModel.notifyStateChanged();
     }
 
     @Override
