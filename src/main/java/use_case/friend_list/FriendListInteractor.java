@@ -1,5 +1,5 @@
 package use_case.friend_list;
-import data_access.FileUserFriendshipsDataAccessObject;
+import data.FileUserFriendshipsDataAccessObject;
 import entity.User;
 import java.util.ArrayList;
 
