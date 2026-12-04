@@ -2,7 +2,6 @@ package data;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import entity.User;
-import temp_data_access_TAM.FileUserDataAccessObject;
 import use_case.friend_list.FriendListDataInterface;
 import use_case.friend_request.accept_friend_request.AcceptFriendRequestDataInterface;
 import use_case.friend_request.cancel_friend_request.CancelFriendRequestDataInterface;

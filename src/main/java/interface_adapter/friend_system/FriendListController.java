@@ -7,7 +7,9 @@ public class FriendListController {
     private final FriendListInputBoundary inputBoundary; // for the sake oc clean architeucr
     private ViewManagerModel viewManagerModel;
 
-    public FriendListController(FriendListInputBoundary inputBoundary) {
+    public FriendListController(
+            FriendListInputBoundary inputBoundary,
+            ViewManagerModel viewManagerModel) {
         this.inputBoundary = inputBoundary;
         this.viewManagerModel = viewManagerModel;
     }

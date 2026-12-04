@@ -24,12 +24,12 @@ public class FriendListView extends JPanel {
     public FriendListView(
             FriendListController friendslistcontroller,
             FriendListViewModel friendlistvm) {
-//            ActionListener clickFriendRequest) {
         this.friendslistcontroller = friendslistcontroller;
         friendlistvm.addPropertyChangeListener(evt -> {
             if ("friends".equals(evt.getPropertyName())) {
                 updateFriendList(friendlistvm.getFriends());
             }
+            friendslistcontroller.execute();
         });
         setLayout(new BorderLayout(10,10));
         // initialise parts of the view
@@ -41,7 +41,7 @@ public class FriendListView extends JPanel {
         searchPanel.add(searchName, BorderLayout.CENTER);
         searchPanel.add(searchButton, BorderLayout.EAST);
         JButton friendRequestPage = new JButton("See Friend Requests"); // TODO: link to other view
-        friendRequestPage.addActionListener(e -> friendslistcontroller.switchToRequestView())
+        friendRequestPage.addActionListener(e -> friendslistcontroller.switchToRequestView());
 //        friendRequestPage.addActionListener(clickFriendRequest);
         JPanel topPanel = new JPanel(new BorderLayout(5,5));
         topPanel.add(searchPanel, BorderLayout.CENTER);
@@ -50,7 +50,6 @@ public class FriendListView extends JPanel {
 
         //search button
         searchButton.addActionListener(e -> {
-            String input = searchName.getText().trim();
             friendslistcontroller.execute();
         });
 

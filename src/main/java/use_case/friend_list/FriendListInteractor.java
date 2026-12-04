@@ -20,7 +20,4 @@ public class FriendListInteractor implements FriendListInputBoundary {
         FriendListOutputData outputData = new FriendListOutputData(friends);
         this.outputBoundary.prepareSuccessView(outputData);
     }
-
-    @Override
-    public void switchToRequestView() { outputBoundary.switchToRequestView(); }
 }

@@ -136,7 +136,7 @@ public class AppBuilder {
                 new FriendListInteractor(friendshipDAO, friendListOutputBoundary); // TODO: pretend this works idk
         FriendListController friendListController =
                 new FriendListController(friendListInteractor, viewManagerModel);
-        friendsListView = new FriendListView(friendListController, friendListViewModel)
+        friendsListView = new FriendListView(friendListController, friendListViewModel);
         return this;
     }
 
