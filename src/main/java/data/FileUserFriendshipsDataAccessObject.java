@@ -39,11 +39,6 @@ public class FileUserFriendshipsDataAccessObject implements
         this.currUser = u;
     }
 
-    @Override
-    public void sendRequest(String recipient) {
-
-    }
-
     /**
      * The data recorded for each user.
      * Each user has their respective FriendDetail object.

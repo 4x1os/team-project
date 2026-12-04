@@ -8,6 +8,7 @@ import interface_adapter.dashboard.DashboardController;
 import interface_adapter.dashboard.DashboardState;
 import interface_adapter.dashboard.DashboardViewModel;
 import interface_adapter.dashboard.DashboardViewModelListener;
+import interface_adapter.friend_system.FriendListViewModel;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
@@ -23,6 +24,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     private DashboardController controller = null;
     private final JButton move;
     private final JButton refresh;
+    private final JButton goToFriendList;
 
     public DashboardView(DashboardViewModel dashboardViewModel, ViewManagerModel viewManagerModel){
         this.dashboardViewModel = dashboardViewModel;
@@ -34,6 +36,8 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         move = new JButton("create prediction");
 
         refresh = new JButton("refresh");
+        goToFriendList = new JButton("Friend List");
+
 
         move.addActionListener(e ->{
             this.viewManagerModel.setState(CreatePredictionViewModel.VIEW_NAME);
@@ -43,6 +47,11 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         refresh.addActionListener(e ->{
             controller.execute();
             System.out.println("clicked refresh");
+        });
+
+        goToFriendList.addActionListener(e -> {
+            this.viewManagerModel.setState(FriendListViewModel.VIEW_NAME);
+            this.viewManagerModel.notifyViewChanged();
         });
 
         board.add(title);

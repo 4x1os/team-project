@@ -19,6 +19,8 @@ public class FriendRequestPresenter implements FriendRequestOutputBoundary
     @Override
     public void prepareSuccessView(FriendRequestOutputData outputData) {
         friendRequestViewModel.setMessage(outputData.getMessage());
+        friendRequestViewModel.setIncomingRequests(outputData.getIncomingRequests());
+        friendRequestViewModel.setPendingRequests(outputData.getPendingRequests());
         friendRequestViewModel.firePropertyChanged();
     }
 

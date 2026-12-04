@@ -167,13 +167,21 @@ public class AppBuilder {
 
     public AppBuilder addFriendListUseCase() {
         friendListViewModel = new FriendListViewModel();
-        final FriendListOutputBoundary friendListOutputBoundary =
-                new FriendListPresenter(friendListViewModel, viewManagerModel);
-        final FriendListInteractor friendListInteractor =
-                new FriendListInteractor(friendshipDAO, friendListOutputBoundary); // TODO: pretend this works idk
-        FriendListController friendListController =
-                new FriendListController(friendListInteractor, viewManagerModel);
-        friendsListView = new FriendListView(friendListController, friendListViewModel);
+        friendsListView = new FriendListView(friendListViewModel);
+        mainWindow.add(friendsListView, FriendListViewModel.VIEW_NAME);
+        return this;
+    }
+
+    public AppBuilder addFriendRequestView() {
+        friendRequestViewModel = new FriendRequestViewModel();
+        friendRequestView = new FriendRequestView(friendRequestViewModel);
+        mainWindow.add(friendRequestView, FriendRequestViewModel.VIEW_NAME);
+        return this;
+    }
+
+    public AppBuilder addFriendListView() {
+        friendListViewModel = new FriendListViewModel();
+        friendsListView = new FriendListView(friendListViewModel);
         mainWindow.add(friendsListView, FriendListViewModel.VIEW_NAME);
         return this;
     }
@@ -219,7 +227,7 @@ public class AppBuilder {
                         viewManagerModel
                 );
         friendRequestView.setController(friendRequestController);
-        mainWindow.add(friendRequestView, friendRequestViewModel.VIEW_NAME);
+        mainWindow.add(friendRequestView, FriendRequestViewModel.VIEW_NAME);
         return this;
     } // todo: something heree. needs to eb done
 

@@ -34,7 +34,12 @@ public class RejectFriendRequestInteractor implements RejectFriendRequestInputBo
             this.friendshipDAO.deleteIncomingRequest(sender);
 
             String message = "Friend request successfully rejected";
-            FriendRequestOutputData outputData = new FriendRequestOutputData(message);
+            FriendRequestOutputData outputData =
+                    new FriendRequestOutputData(
+                            message,
+                            this.friendshipDAO.getIncomingRequests(),
+                            this.friendshipDAO.getPendingRequests()
+                    );
             outputBoundary.prepareSuccessView(outputData);
         }
 

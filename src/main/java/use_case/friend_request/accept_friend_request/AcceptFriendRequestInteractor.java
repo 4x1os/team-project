@@ -38,7 +38,12 @@ public class AcceptFriendRequestInteractor implements AcceptFriendRequestInputBo
             this.friendshipDAO.addFriend(sender);
 
             String message = "Friend request successfully accepted";
-            FriendRequestOutputData outputData = new FriendRequestOutputData(message);
+            FriendRequestOutputData outputData =
+                    new FriendRequestOutputData(
+                            message,
+                            this.friendshipDAO.getIncomingRequests(),
+                            this.friendshipDAO.getPendingRequests()
+                    );
             outputBoundary.prepareSuccessView(outputData);
         }
     }

@@ -1,6 +1,7 @@
 package interface_adapter.friend_system;
 import app.CurrentUser;
 import data.FileUserFriendshipsDataAccessObject;
+import interface_adapter.ViewManagerModel;
 import use_case.friend_request.accept_friend_request.AcceptFriendRequestInputBoundary;
 import use_case.friend_request.accept_friend_request.AcceptFriendRequestInputData;
 import use_case.friend_request.cancel_friend_request.CancelFriendRequestInputBoundary;
@@ -16,18 +17,20 @@ public class FriendRequestController {
     private final RejectFriendRequestInputBoundary rejectInputBoundary;
     private final SendFriendRequestInputBoundary sendInputBoundary;
     private final CurrentUser currentUser;
+    private final ViewManagerModel viewManagerModel;
 
     public FriendRequestController(
             AcceptFriendRequestInputBoundary acceptInputBoundary,
             CancelFriendRequestInputBoundary cancelInputBoundary,
             RejectFriendRequestInputBoundary rejectInputBoundary,
             SendFriendRequestInputBoundary sendInputBoundary,
-            CurrentUser currentUser) {
+            CurrentUser currentUser, ViewManagerModel viewManagerModel) {
         this.acceptInputBoundary = acceptInputBoundary;
         this.cancelInputBoundary = cancelInputBoundary;
         this.rejectInputBoundary = rejectInputBoundary;
         this.sendInputBoundary = sendInputBoundary;
         this.currentUser = currentUser;
+        this.viewManagerModel = viewManagerModel;
     }
 
     public void accept(String sender) {
@@ -54,5 +57,8 @@ public class FriendRequestController {
         sendInputBoundary.execute(currentUser, input);
     }
 
-    public void switchToListView() { inputBoundary.switchToListView(); }
+    public void switchToListView() {
+        viewManagerModel.setState(FriendListViewModel.VIEW_NAME);
+        viewManagerModel.notifyViewChanged();
+    }
 }

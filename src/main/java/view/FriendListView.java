@@ -17,19 +17,16 @@ public class FriendListView extends JPanel {
     private final JTextField searchName;
     private JList<User> friendsGUIDisplay;
     private final DefaultListModel<User> friendsModel; // updates swing when components change
-    private final FriendListController friendslistcontroller;
+    private FriendListController friendslistcontroller;
     private ArrayList<User> friendUsers = new ArrayList<>(); // TODO: change to draw from database insead
     private final ArrayList<String> suggestedFriendNames = new ArrayList<>();
 
-    public FriendListView(
-            FriendListController friendslistcontroller,
-            FriendListViewModel friendlistvm) {
-        this.friendslistcontroller = friendslistcontroller;
+    public FriendListView(FriendListViewModel friendlistvm) {
+        refreshFriends();
         friendlistvm.addPropertyChangeListener(evt -> {
             if ("friends".equals(evt.getPropertyName())) {
                 updateFriendList(friendlistvm.getFriends());
             }
-            friendslistcontroller.execute();
         });
         setLayout(new BorderLayout(10,10));
         // initialise parts of the view
@@ -40,9 +37,8 @@ public class FriendListView extends JPanel {
         JPanel searchPanel = new JPanel(new BorderLayout(5, 5));
         searchPanel.add(searchName, BorderLayout.CENTER);
         searchPanel.add(searchButton, BorderLayout.EAST);
-        JButton friendRequestPage = new JButton("See Friend Requests"); // TODO: link to other view
+        JButton friendRequestPage = new JButton("See Friend Requests");
         friendRequestPage.addActionListener(e -> friendslistcontroller.switchToRequestView());
-//        friendRequestPage.addActionListener(clickFriendRequest);
         JPanel topPanel = new JPanel(new BorderLayout(5,5));
         topPanel.add(searchPanel, BorderLayout.CENTER);
         topPanel.add(friendRequestPage, BorderLayout.SOUTH);
@@ -77,8 +73,9 @@ public class FriendListView extends JPanel {
         add(scroll, BorderLayout.CENTER);
     }
 
-    public static void setFriendListController(FriendListController friendListController) {
-    } // TODO
+    public void setFriendListController(FriendListController friendListController) {
+        this.friendslistcontroller = friendListController;
+    }
 
     public void updateFriendList(ArrayList<User> friends) {
         friendUsers.clear();
@@ -88,6 +85,12 @@ public class FriendListView extends JPanel {
         for (User user : friendUsers) {
             suggestedFriendNames.add(user.getUsername());
             friendsModel.addElement(user);
+        }
+    }
+
+    public void refreshFriends() {
+        if (friendslistcontroller != null) {
+            friendslistcontroller.execute();
         }
     }
 

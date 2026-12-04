@@ -14,6 +14,9 @@ public class SendFriendRequestInteractor implements SendFriendRequestInputBounda
             FileUserFriendshipsDataAccessObject friendshipDAO,
             UserDataAccessObject userDataAccessObject,
             FriendRequestOutputBoundary outputBoundary) {
+        this.friendshipDAO = friendshipDAO;
+        this.userDataAccessObject = userDataAccessObject;
+        this.outputBoundary = outputBoundary;
     }
 
     @Override
@@ -26,12 +29,19 @@ public class SendFriendRequestInteractor implements SendFriendRequestInputBounda
             outputBoundary.prepareFailView("Intended recipient does not exist");
         } else if (this.friendshipDAO.friendExists(recipient)) {
             outputBoundary.prepareFailView("User is already a friend");
+        } else if (recipient.equals(currentUser.getUsername())) {
+            outputBoundary.prepareFailView("You cannot send a request to yourself");
         } else if (this.friendshipDAO.pendingRequestExists(recipient)) {
             outputBoundary.prepareFailView("You already have a pending request to this user");
         } else {
             this.friendshipDAO.createRequest(recipient);
             String message = "Friend request successfully sent";
-            FriendRequestOutputData outputData = new FriendRequestOutputData(message);
+            FriendRequestOutputData outputData =
+                    new FriendRequestOutputData(
+                            message,
+                            this.friendshipDAO.getIncomingRequests(),
+                            this.friendshipDAO.getPendingRequests()
+                    );
             outputBoundary.prepareSuccessView(outputData);
         }
     }

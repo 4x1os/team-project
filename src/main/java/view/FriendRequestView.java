@@ -1,6 +1,7 @@
 package view;
 import entity.User;
 import interface_adapter.friend_system.FriendRequestController;
+import interface_adapter.friend_system.FriendRequestViewModel;
 
 import javax.swing.*;
 import java.awt.*;
@@ -8,25 +9,15 @@ import java.util.ArrayList;
 import java.util.function.Consumer;
 
 public class FriendRequestView extends JPanel {
+    private final FriendRequestViewModel viewModel;
+    private FriendRequestController controller;
     private final DefaultListModel<User> pendingRequestModel;
     private final DefaultListModel<User> incomingRequestModel;
     private final JList<User> pendingRequestList;
     private final JList<User> incomingRequestList;
 
-    public FriendRequestView(
-            ArrayList<User> pendingRequests,
-            ArrayList<User> incomingRequests,
-            Consumer<User> acceptRequest,
-            Consumer<User> rejectRequest
-    ) {
-        setLayout(new GridLayout(2, 1, 10, 10));
-        pendingRequestModel = new DefaultListModel<>();
-        pendingRequestList = new JList<>(pendingRequestModel);
-        JScrollPane pendingRequestScroll = new JScrollPane(pendingRequestList);
-
-        incomingRequestModel = new DefaultListModel<>();
-        incomingRequestList = new JList<>(incomingRequestModel);
-        incomingRequestList.setCellRenderer(new DefaultListCellRenderer(){
+    public FriendRequestView(FriendRequestViewModel viewModel) {
+        DefaultListCellRenderer renderer = new DefaultListCellRenderer(){
             @Override
             public Component getListCellRendererComponent(
                     JList<?> list,
@@ -40,7 +31,26 @@ public class FriendRequestView extends JPanel {
                 setText(u.getUsername());
                 return this;
             }
+        };
+        setLayout(new GridLayout(2, 1, 10, 10));
+        pendingRequestModel = new DefaultListModel<>();
+        pendingRequestList = new JList<>(pendingRequestModel);
+        pendingRequestList.setCellRenderer(renderer);
+        JButton cancel = new JButton("Cancel request");
+        cancel.addActionListener(e -> {
+            User u = pendingRequestList.getSelectedValue();
+            if (u != null) { controller.cancel(u.getUsername()); }
         });
+        JPanel pendingRequestButtonPanel = new JPanel();
+        pendingRequestButtonPanel.add(cancel);
+        JPanel pendingRequestPanel = new JPanel(new BorderLayout());
+        pendingRequestPanel.add(pendingRequestButtonPanel, BorderLayout.SOUTH);
+        add(pendingRequestPanel);
+
+        incomingRequestModel = new DefaultListModel<>();
+        incomingRequestList = new JList<>(incomingRequestModel);
+        incomingRequestList.setCellRenderer(renderer);
+
         JPanel incomingRequestPanel = new JPanel(new BorderLayout());
         incomingRequestPanel.setBorder(BorderFactory.createTitledBorder("Incoming Friend Requests"));
         JPanel incomingRequestButtonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
@@ -48,28 +58,43 @@ public class FriendRequestView extends JPanel {
         accept.addActionListener(e -> {
             User u = incomingRequestList.getSelectedValue();
             if (u != null) {
-                acceptRequest.accept(u);
+                controller.accept(u.getUsername());
                 incomingRequestModel.removeElement(u);
-            } else {
-                // TODO: error message
             }
         });
 
         JButton reject = new JButton("Reject");
+        reject.addActionListener( e -> {
             User u = incomingRequestList.getSelectedValue();
             if (u != null) {
-                rejectRequest.accept(u); // TODO: implement case for this
+                controller.accept(u.getUsername());
                 incomingRequestModel.removeElement(u);
-            } else {
-                // TODO: error message
             }
-
+        });
+        incomingRequestButtonPanel.add(accept);
+        incomingRequestButtonPanel.add(reject);
         incomingRequestPanel.add(new JScrollPane(incomingRequestList), BorderLayout.CENTER);
         incomingRequestPanel.add(incomingRequestButtonPanel, BorderLayout.SOUTH);
+        add(incomingRequestPanel);
+
+        this.viewModel = viewModel;
+        viewModel.addPropertyChangeListener(evt -> {
+            if ("incomingRequests".equals(evt.getPropertyName())) {
+                updateList(incomingRequestModel, viewModel.getIncomingRequests());
+            }
+            if ("pendingRequests".equals(evt.getPropertyName())) {
+                updateList(pendingRequestModel, viewModel.getPendingRequests());
+            }
+        });
     }
 
     public void setController(FriendRequestController friendRequestController) {
-        // TOODO: set contorler
+        this.controller = friendRequestController;
     }
-    // TODO: updates, refreshes, lists
+    private void updateList(DefaultListModel<User> model, ArrayList<User> users) {
+        model.clear();
+        for (User u : users) {
+            model.addElement(u);
+        }
+    }
 }

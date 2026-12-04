@@ -34,7 +34,12 @@ public class CancelFriendRequestInteractor implements CancelFriendRequestInputBo
         } else {
             this.friendshipDAO.deletePendingRequest(recipient);
             String message = "Friend request successfully cancelled";
-            FriendRequestOutputData outputData = new FriendRequestOutputData(message);
+            FriendRequestOutputData outputData =
+                    new FriendRequestOutputData(
+                            message,
+                            this.friendshipDAO.getIncomingRequests(),
+                            this.friendshipDAO.getPendingRequests()
+                    );
             outputBoundary.prepareSuccessView(outputData);
         }
     }
