@@ -1,4 +1,4 @@
-package use_case.vote_prediction;
+package use_case.create_vote;
 
 /**
  * Input Boundary for actions which are related to voting on predictions
