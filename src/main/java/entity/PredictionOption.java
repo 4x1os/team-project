@@ -30,6 +30,8 @@ public class PredictionOption {
         return voterIds.size();
     }
 
+    public Set<String> getVoterIds() { return voterIds; }
+
     /**
      * @return true if the vote was recorded, false if this user already voted for this option
      */

@@ -1,33 +1,21 @@
 package interface_adapter;
 
-import java.util.ArrayList;
-import java.util.List;
 
-/**
- * Its state is the name of the View which is currently active.
- * Initial state of "" is used
- */
 
 public class ViewManagerModel {
-    private final List<ViewManagerModelListener> listeners = new ArrayList<>();
 
+    private ViewManagerModelListener listener = null;
     private String currentViewName = "";
 
-    public String getCurrentViewName() {
-        return this.currentViewName;
-    }
 
-    public void setState(String currentViewName) {
-        this.currentViewName = currentViewName;
-    }
+    public String getViewName() { return this.currentViewName; }
 
-    public void addListener(ViewManagerModelListener listener) {
-        listeners.add(listener);
-    }
+    public void setState(String newViewName) { this.currentViewName = newViewName; }
 
-    public void notifyViewChanged() {
-        for (ViewManagerModelListener listener : listeners) {
-            listener.viewChanged();
-        }
-    }
+    public void notifyViewChanged() { listener.viewChanged(); }
+
+    public void setListener(ViewManagerModelListener listener) { this.listener = listener; }
+
+
+
 }
