@@ -6,6 +6,7 @@ import java.awt.CardLayout;
 import data.CurrentUserDataAccess;
 import data.FileUserFriendshipsDataAccessObject;
 import interface_adapter.friend_system.*;
+import use_case.friend_list.FriendListInputBoundary;
 import use_case.friend_list.FriendListInteractor;
 import use_case.friend_list.FriendListOutputBoundary;
 import use_case.friend_request.accept_friend_request.AcceptFriendRequestInputBoundary;
@@ -17,6 +18,7 @@ import use_case.friend_request.reject_friend_request.RejectFriendRequestInteract
 import use_case.friend_request.send_friend_request.SendFriendRequestInputBoundary;
 import use_case.friend_request.send_friend_request.SendFriendRequestInteractor;
 import use_case.friend_request.FriendRequestOutputBoundary;
+import interface_adapter.friend_system.FriendRequestPresenter;
 import view.*;
 
 // WILL HAVE TO EVENTUALLY REPLACE application.add(signupView); with viewManager
@@ -75,7 +77,7 @@ public class AppBuilder {
 
     private PredictionDataAccessObject predictionDataAccessObject = new PredictionDataAccessObject(database.getDatabase());
     private UserDataAccessObject userDataAccessObject = new UserDataAccessObject(database.getDatabase());
-    private CurrentUserDataAccess currentUser;
+    private CurrentUserDataAccess currentUser = new CurrentUserDataAccess();
 
     private CreatePredictionView createPredictionView;
     private CreatePredictionViewModel createPredictionViewModel;
@@ -96,7 +98,7 @@ public class AppBuilder {
     public AppBuilder() throws IOException {
         mainWindow.setLayout(mainLayout);
         friendshipDAO = new FileUserFriendshipsDataAccessObject(
-                "", // todo: how to change this again later
+                "",
                 "user_friendships_database.json",
                 userDataAccessObject
         );
@@ -104,7 +106,7 @@ public class AppBuilder {
 
     public AppBuilder addDashboardView(){
         dashboardViewModel = new DashboardViewModel();
-        dashboardView = new DashboardView(dashboardViewModel);
+        dashboardView = new DashboardView(dashboardViewModel, viewManagerModel);
         mainWindow.add(dashboardView, DashboardViewModel.VIEW_NAME);
 
         return this;
@@ -166,8 +168,22 @@ public class AppBuilder {
     }
 
     public AppBuilder addFriendListUseCase() {
-        friendListViewModel = new FriendListViewModel();
-        friendsListView = new FriendListView(friendListViewModel);
+        final FriendListOutputBoundary friendListOutputBoundary =
+                new FriendListPresenter(
+                        friendListViewModel,
+                        viewManagerModel
+                );
+        final FriendListInputBoundary friendListInteractor =
+                new FriendListInteractor(
+                        friendshipDAO,
+                        friendListOutputBoundary
+                );
+        FriendListController friendListController =
+                new FriendListController(
+                        friendListInteractor,
+                        viewManagerModel
+                );
+        friendsListView.setFriendListController(friendListController);
         mainWindow.add(friendsListView, FriendListViewModel.VIEW_NAME);
         return this;
     }
@@ -229,7 +245,7 @@ public class AppBuilder {
         friendRequestView.setController(friendRequestController);
         mainWindow.add(friendRequestView, FriendRequestViewModel.VIEW_NAME);
         return this;
-    } // todo: something heree. needs to eb done
+    }
 
     public AppBuilder addFetchPredictionsUseCase(){
         final FetchPredictionsOutputBoundary fetchPredictionsOutputBoundary =

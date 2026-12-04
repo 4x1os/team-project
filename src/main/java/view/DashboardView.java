@@ -68,6 +68,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         board.add(title);
         board.add(addPrediction);
         board.add(refreshPredictions);
+        board.add(goToFriendList);
         board.add(logout);
 
 

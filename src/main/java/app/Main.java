@@ -11,10 +11,10 @@ public class Main {
         JFrame application = appBuilder
                 .addLoginView()
                 .addSignupView()
-                .addFriendListUseCase()
-                .addFriendRequestUseCases()
                 .addFriendListView()
                 .addFriendRequestView()
+                .addFriendListUseCase()
+                .addFriendRequestUseCases()
                 .addCreatePredictionView()
                 .addDashboardView()
                 .addLoginUseCase()
