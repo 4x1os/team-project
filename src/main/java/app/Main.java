@@ -16,6 +16,7 @@ public class Main {
                 .addLoginUseCase()
                 .addSignupUseCase()
                 .addCreatePredictionUseCase()
+                .addDeletePredictionUseCase()
                 .addFetchPredictionsUseCase()
                 .startup();
         application.setLocationRelativeTo(null);

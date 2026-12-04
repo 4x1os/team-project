@@ -108,7 +108,18 @@ public class PredictionDataAccessObject implements CreatePredictionDataAccessInt
         return result;
     }
 
-    public void delete(Prediction prediction){
+    public boolean delete(String prediction){
+        try {
+            database.collection("predictions").document(prediction).delete();
+        } catch (Exception e){
+            throw new RuntimeException("Error deleting prediction: ", e);
+        }
+        if (existsByTitle(prediction)){
+            return false;
+        } else {
+            return true;
+        }
+
 
     }
 

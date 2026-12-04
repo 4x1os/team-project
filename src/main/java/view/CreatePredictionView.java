@@ -16,6 +16,7 @@ import java.awt.event.KeyEvent;
 import java.sql.Array;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class CreatePredictionView extends JPanel implements ActionListener, CreatePredictionViewModelListener {
 
@@ -110,7 +111,7 @@ public class CreatePredictionView extends JPanel implements ActionListener, Crea
 
         final CreatePredictionState currentState = createPredictionViewModel.getState();
 
-        if (currentState.getPredictionError() != null){
+        if (!Objects.equals(currentState.getPredictionError(), "")){
             JOptionPane.showMessageDialog(this, currentState.getPredictionError());
         }
 

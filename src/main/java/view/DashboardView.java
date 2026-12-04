@@ -4,10 +4,7 @@ import entity.Prediction;
 import entity.PredictionOption;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.create_prediction.CreatePredictionViewModel;
-import interface_adapter.dashboard.DashboardController;
-import interface_adapter.dashboard.DashboardState;
-import interface_adapter.dashboard.DashboardViewModel;
-import interface_adapter.dashboard.DashboardViewModelListener;
+import interface_adapter.dashboard.*;
 import interface_adapter.login.LoginViewModel;
 import interface_adapter.signup.SignupState;
 
@@ -16,6 +13,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
+import java.util.Objects;
 
 public class DashboardView extends JPanel implements ActionListener, DashboardViewModelListener {
 
@@ -23,6 +21,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     private final JPanel board = new JPanel();
     private final JPanel field = new JPanel();
     private DashboardController controller = null;
+    private DeletePredictionController deleteController = null;
     private final JButton addPrediction;
     private final JButton refreshPredictions;
     private final JButton logout;
@@ -74,8 +73,9 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     public void stateChanged(){
         final DashboardState currentState = dashboardViewModel.getState();
 
-        if (currentState.getFetchError() != null) {
+        if (!Objects.equals(currentState.getFetchError(), "")) {
             JOptionPane.showMessageDialog(this, currentState.getFetchError());
+            currentState.setFetchError("");
         }
 
         setFields(dashboardViewModel.getState());
@@ -101,6 +101,17 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
             optionsPanel.add(option1);
             optionsPanel.add(option2);
             optionsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+
+            JButton delete = new JButton("Delete");
+            delete.setBackground(Color.red);
+            delete.addActionListener(e ->{
+                deleteController.execute(p.getTitle());
+                controller.execute();
+            });
+
+            optionsPanel.add(delete);
+
             prediction.add(optionsPanel);
             prediction.setAlignmentX(Component.LEFT_ALIGNMENT);
             prediction.setBorder(BorderFactory.createLineBorder(Color.black));
@@ -116,4 +127,6 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     }
 
     public void setDashboardController(DashboardController controller) { this.controller = controller; }
+
+    public void setDeleteController(DeletePredictionController controller) { this.deleteController = controller; }
 }

@@ -3,11 +3,13 @@ package interface_adapter.dashboard;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.create_prediction.CreatePredictionViewModel;
 import interface_adapter.login.LoginViewModel;
+import use_case.delete_prediction.DeletePredictionOutputBoundary;
+import use_case.delete_prediction.DeletePredictionOutputData;
 import use_case.fetch_predictions.FetchPredictionsOutputBoundary;
 import use_case.fetch_predictions.FetchPredictionsOutputData;
 import view.DashboardView;
 
-public class DashboardPresenter implements FetchPredictionsOutputBoundary {
+public class DashboardPresenter implements FetchPredictionsOutputBoundary, DeletePredictionOutputBoundary {
 
     private final DashboardViewModel dashboardViewModel;
     private final ViewManagerModel viewManagerModel;
@@ -24,6 +26,11 @@ public class DashboardPresenter implements FetchPredictionsOutputBoundary {
         state.setPredictions(outputData.getPredictions());
 
         dashboardViewModel.notifyStateChanged();
+    }
+
+    @Override
+    public void prepareSuccessView(DeletePredictionOutputData outputData){
+
     }
 
     @Override
