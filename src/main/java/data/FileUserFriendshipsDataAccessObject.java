@@ -24,10 +24,10 @@ public class FileUserFriendshipsDataAccessObject implements
     private String currUser;
     private final Gson gson;
     private final Path dataFilePath;
-    private final FileUserDataAccessObject userdataDAO;
+    private final UserDataAccessObject userdataDAO;
 
     public FileUserFriendshipsDataAccessObject(
-            String username, String filename, FileUserDataAccessObject data
+            String username, String filename, UserDataAccessObject data
     ) {
         this.currUser = username;
         this.gson = new GsonBuilder().create();
@@ -116,15 +116,29 @@ public class FileUserFriendshipsDataAccessObject implements
      * based on their username.
      */
     private FriendDetails getUserFriendshipData(String name, Database base) {
-        try {
-            for (FriendDetails data : base.MasterFriendData) {
+        for (FriendDetails data : base.MasterFriendData) {
                 if (data.username.equals(name)) {
                     return data;
                 }
             }
+        throw new IllegalArgumentException("Could not find user" + name);
+        }
 
-        } catch (IllegalArgumentException excep) {
-            throw new IllegalArgumentException("Could not find user" + name);
+    public boolean checkUserExists(String name) {
+        Database base = loadDatabase();
+        for (FriendDetails u : base.MasterFriendData) {
+            if (u.username.equals(name)) {
+                return true;
+            }
+        } return false;
+    }
+
+    public void addNewUser(String name) {
+        Database base = loadDatabase();
+        if (!checkUserExists(name)) {
+            FriendDetails newUser = new FriendDetails(name);
+            base.MasterFriendData.add(newUser);
+            updateDatabase(base);
         }
     }
 
@@ -141,11 +155,7 @@ public class FileUserFriendshipsDataAccessObject implements
     public boolean friendExists(String name) {
         Database base = loadDatabase();
         ArrayList<String> list = getUserFriendshipData(this.currUser, base).friendlist;
-        for (String s : list) {
-            if (s.equals(this.currUser)) {
-                return true;
-            }
-        } return false;
+        return list.contains(name);
     }
 
     public ArrayList<User> getIncomingRequests() {
@@ -253,6 +263,7 @@ public class FileUserFriendshipsDataAccessObject implements
         Database base = loadDatabase();
         this.getUserFriendshipData(name, base).friendlist.add(this.currUser);
         this.getUserFriendshipData(this.currUser, base).friendlist.add(name);
+        updateDatabase(base);
     }
 
 }
