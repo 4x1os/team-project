@@ -6,6 +6,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DashboardState {
+    private String username = "";
+
+    public String getUsername() { return username; }
+
+    public void setUsername(String username) { this.username = username; }
+
     private List<Prediction> list = new ArrayList<Prediction>();
 
     public List<Prediction> getPredictions() { return list; }

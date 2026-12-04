@@ -117,7 +117,8 @@ public class AppBuilder {
 
     public AppBuilder addLoginUseCase(){
         final LoginOutputBoundary loginOutputBoundary =
-                new LoginPresenter(viewManagerModel, loginViewModel);
+                new LoginPresenter(viewManagerModel, loginViewModel, dashboardViewModel);
+
         final LoginInputBoundary loginInteractor =
                 new LoginInteractor(userDataAccessObject, loginOutputBoundary);
         LoginController controller = new LoginController(loginInteractor);

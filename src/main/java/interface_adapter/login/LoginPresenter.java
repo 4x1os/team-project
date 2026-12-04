@@ -9,11 +9,14 @@ import use_case.login.LoginOutputData;
 public class LoginPresenter implements LoginOutputBoundary {
     private final ViewManagerModel viewManagerModel;
     private final LoginViewModel loginViewModel;
+    private final DashboardViewModel dashboardViewModel;
 
     public LoginPresenter(ViewManagerModel viewManagerModel,
-                          LoginViewModel loginViewModel) {
+                          LoginViewModel loginViewModel,
+                          DashboardViewModel dashboardViewModel) {
         this.viewManagerModel = viewManagerModel;
         this.loginViewModel = loginViewModel;
+        this.dashboardViewModel = dashboardViewModel;
     }
 
     @Override
@@ -26,6 +29,9 @@ public class LoginPresenter implements LoginOutputBoundary {
                 + loginOutputData.getUsername());
 
         loginViewModel.notifyStateChanged();
+
+        dashboardViewModel.getState().setUsername(loginOutputData.getUsername());
+        dashboardViewModel.notifyStateChanged();
 
         viewManagerModel.setState(DashboardViewModel.VIEW_NAME);
         viewManagerModel.notifyViewChanged();
