@@ -17,7 +17,6 @@ public class LoginView extends JPanel implements LoginViewModelListener {
 
     private final JTextField usernameField;
     private final JPasswordField passwordField;
-    private final JLabel loginErrorField = new JLabel();
 
     private final JButton login;
     private final JButton signup;
@@ -54,7 +53,6 @@ public class LoginView extends JPanel implements LoginViewModelListener {
         topPanel.add(form);
 
         add(topPanel, BorderLayout.NORTH);
-        add(loginErrorField, BorderLayout.CENTER);
 
         // Add listener to "Don't have an account? Sign up"
         signup.addActionListener(event -> {
@@ -131,8 +129,14 @@ public class LoginView extends JPanel implements LoginViewModelListener {
 
     @Override
     public void stateChanged() {
-        setFields(loginViewModel.getState());
-        loginErrorField.setText(loginViewModel.getState().getLoginError());
+        final LoginState loginState = loginViewModel.getState();
+
+        setFields(loginState);
+
+        if (loginState.getLoginError() != null) {
+            JOptionPane.showMessageDialog(this, loginState.getLoginError());
+            loginState.setLoginError(null);
+        }
     }
 
     private void setFields(LoginState loginState) {

@@ -18,9 +18,10 @@ public class SignupController {
      *
      * @param signupInteractor the input boundary used to execute the signup use case
      */
-    public  SignupController(SignupInputBoundary signupInteractor) {
+    public SignupController(SignupInputBoundary signupInteractor) {
         this.signupInteractor = signupInteractor;
     }
+
 
     /**
      * execute(...) method is where the Controller actually sends the signup
