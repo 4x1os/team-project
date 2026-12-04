@@ -30,4 +30,10 @@ public class CreatePredictionPresenter implements CreatePredictionOutputBoundary
     public void prepareFailView(String errorMessage){
         System.out.println("big fails");
     }
+
+    public void switchToDashboardView(){
+        viewManagerModel.setState(DashboardViewModel.VIEW_NAME);
+        viewManagerModel.notifyViewChanged();
+    }
 }
+

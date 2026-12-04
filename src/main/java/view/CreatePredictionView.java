@@ -1,13 +1,18 @@
 package view;
 
+import interface_adapter.ViewManagerModel;
+import interface_adapter.ViewManagerModelListener;
 import interface_adapter.create_prediction.CreatePredictionController;
 import interface_adapter.create_prediction.CreatePredictionState;
 import interface_adapter.create_prediction.CreatePredictionViewModel;
 import interface_adapter.create_prediction.CreatePredictionViewModelListener;
+import interface_adapter.dashboard.DashboardViewModel;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.sql.Array;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +25,9 @@ public class CreatePredictionView extends JPanel implements ActionListener, Crea
     private final JTextArea descriptionArea;
     private final JTextField option1Field;
     private final JTextField option2Field;
+    private final JScrollPane scrollPane;
     private final JButton confirm;
+    private final JButton cancel;
     private CreatePredictionController controller = null;
 
     public CreatePredictionView(CreatePredictionViewModel createPredictionViewModel){
@@ -30,7 +37,10 @@ public class CreatePredictionView extends JPanel implements ActionListener, Crea
         descriptionArea = new JTextArea(5,25);
         option1Field = new JTextField(25);
         option2Field = new JTextField(25);
+        descriptionArea.setLineWrap(true);
+        scrollPane = new JScrollPane(descriptionArea);
         confirm = new JButton("Confirm");
+        cancel = new JButton("Cancel");
 
         confirm.addActionListener(e ->{
             List<String> optionList = new ArrayList<>();
@@ -42,13 +52,38 @@ public class CreatePredictionView extends JPanel implements ActionListener, Crea
                     optionList
 
             );
+            clearFields();
+        });
+
+        cancel.addActionListener(e ->{
+            clearFields();
+            controller.switchToDashboardView();
+        });
+
+        titleField.addKeyListener(new KeyAdapter() {
+            public void keyTyped(KeyEvent e) {
+                if (titleField.getText().length() >= 75)
+                    e.consume();
+            }
+        });
+        option1Field.addKeyListener(new KeyAdapter() {
+            public void keyTyped(KeyEvent e) {
+                if (option1Field.getText().length() >= 30)
+                    e.consume();
+            }
+        });
+        option2Field.addKeyListener(new KeyAdapter() {
+            public void keyTyped(KeyEvent e) {
+                if (option2Field.getText().length() >= 30)
+                    e.consume();
+            }
         });
 
         field.add(new JLabel("Title"));
         field.add(titleField);
 
         field.add(new JLabel("Description"));
-        field.add(descriptionArea);
+        field.add(scrollPane);
 
         field.add(new JLabel("Option 1"));
         field.add(option1Field);
@@ -56,7 +91,12 @@ public class CreatePredictionView extends JPanel implements ActionListener, Crea
         field.add(new JLabel("Option 2"));
         field.add(option2Field);
 
-        field.add(confirm);
+        JPanel buttons = new JPanel();
+
+        buttons.add(confirm);
+        buttons.add(cancel);
+
+        field.add(buttons);
 
         this.add(field);
 
@@ -72,6 +112,13 @@ public class CreatePredictionView extends JPanel implements ActionListener, Crea
 
     private void setFields(CreatePredictionState state){
 
+    }
+
+    private void clearFields(){
+        titleField.setText("");
+        descriptionArea.setText("");
+        option2Field.setText("");
+        option1Field.setText("");
     }
 
     @Override

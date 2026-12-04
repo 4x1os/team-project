@@ -9,8 +9,10 @@ import interface_adapter.dashboard.DashboardState;
 import interface_adapter.dashboard.DashboardViewModel;
 import interface_adapter.dashboard.DashboardViewModelListener;
 import interface_adapter.friend_system.FriendListViewModel;
+import interface_adapter.login.LoginViewModel;
 
 import javax.swing.*;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
@@ -22,9 +24,11 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     private final JPanel board = new JPanel();
     private final JPanel field = new JPanel();
     private DashboardController controller = null;
-    private final JButton move;
-    private final JButton refresh;
     private final JButton goToFriendList;
+    private final JButton addPrediction;
+    private final JButton refreshPredictions;
+    private final JButton logout;
+    private final JScrollPane scrollFrame = new JScrollPane(field);
 
     public DashboardView(DashboardViewModel dashboardViewModel, ViewManagerModel viewManagerModel){
         this.dashboardViewModel = dashboardViewModel;
@@ -33,18 +37,17 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
 
         final JLabel title = new JLabel("Dashboard");
 
-        move = new JButton("create prediction");
+        addPrediction = new JButton("Create prediction");
 
-        refresh = new JButton("refresh");
+        refreshPredictions = new JButton("Refresh");
         goToFriendList = new JButton("Friend List");
+        logout = new JButton("Logout");
 
-
-        move.addActionListener(e ->{
-            this.viewManagerModel.setState(CreatePredictionViewModel.VIEW_NAME);
-            this.viewManagerModel.notifyViewChanged();
+        addPrediction.addActionListener(e ->{
+            controller.switchToCreatePredictionView();
         });
 
-        refresh.addActionListener(e ->{
+        refreshPredictions.addActionListener(e ->{
             controller.execute();
             System.out.println("clicked refresh");
         });
@@ -54,12 +57,25 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
             this.viewManagerModel.notifyViewChanged();
         });
 
+        logout.addActionListener(e ->{
+            controller.switchToLoginView();
+        });
+
+        field.setAutoscrolls(true);
+        field.setMaximumSize(new Dimension(500,10000));
+        scrollFrame.setPreferredSize(new Dimension(500,1000));
+
         board.add(title);
-        board.add(move);
-        board.add(refresh);
-        board.add(field);
+        board.add(addPrediction);
+        board.add(refreshPredictions);
+        board.add(logout);
+
+
+        this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
         this.add(board);
+        this.add(scrollFrame);
+
     }
 
     @Override
@@ -75,14 +91,21 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
             JPanel prediction = new JPanel();
             prediction.setLayout(new BoxLayout(prediction, BoxLayout.Y_AXIS));
             JLabel title = new JLabel(p.getTitle());
-            JLabel description = new JLabel(p.getDescription());
+            JLabel description = new JLabel("<html><table><tr><td width='500'>" + p.getDescription() + "</td></tr></table></html>");
             List<PredictionOption> options = p.getOptions();
             JButton option1 = new JButton(options.get(0).getText());
             JButton option2 = new JButton(options.get(1).getText());
+            title.setAlignmentX(Component.LEFT_ALIGNMENT);
+            description.setAlignmentX(Component.LEFT_ALIGNMENT);
             prediction.add(title);
             prediction.add(description);
-            prediction.add(option1);
-            prediction.add(option2);
+            JPanel optionsPanel = new JPanel();
+            optionsPanel.add(option1);
+            optionsPanel.add(option2);
+            optionsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+            prediction.add(optionsPanel);
+            prediction.setAlignmentX(Component.LEFT_ALIGNMENT);
+            prediction.setBorder(BorderFactory.createLineBorder(Color.black));
             field.add(prediction);
         }
         field.repaint();

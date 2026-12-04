@@ -57,4 +57,6 @@ public class CreatePredictionInteractor implements CreatePredictionInputBoundary
 
     }
 
+    public void switchToDashboardView() { createPredictionPresenter.switchToDashboardView();}
+
 }

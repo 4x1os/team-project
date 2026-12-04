@@ -104,7 +104,7 @@ public class AppBuilder {
 
     public AppBuilder addDashboardView(){
         dashboardViewModel = new DashboardViewModel();
-        dashboardView = new DashboardView(dashboardViewModel, viewManagerModel);
+        dashboardView = new DashboardView(dashboardViewModel);
         mainWindow.add(dashboardView, DashboardViewModel.VIEW_NAME);
 
         return this;
@@ -233,7 +233,7 @@ public class AppBuilder {
 
     public AppBuilder addFetchPredictionsUseCase(){
         final FetchPredictionsOutputBoundary fetchPredictionsOutputBoundary =
-                new DashboardPresenter(dashboardViewModel);
+                new DashboardPresenter(dashboardViewModel, viewManagerModel);
         final FetchPredictionsInputBoundary fetchPredictionsInteractor =
                 new FetchPredictionsInteractor(fetchPredictionsOutputBoundary, predictionDataAccessObject);
         DashboardController controller = new DashboardController(fetchPredictionsInteractor);
