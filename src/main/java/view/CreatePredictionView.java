@@ -107,7 +107,14 @@ public class CreatePredictionView extends JPanel implements ActionListener, Crea
 
     @Override
     public void stateChanged(){
-        setFields(createPredictionViewModel.getState());
+
+        final CreatePredictionState currentState = createPredictionViewModel.getState();
+
+        if (currentState.getPredictionError() != null){
+            JOptionPane.showMessageDialog(this, currentState.getPredictionError());
+        }
+
+        setFields(currentState);
     }
 
     private void setFields(CreatePredictionState state){

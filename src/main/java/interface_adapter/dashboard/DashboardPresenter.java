@@ -27,7 +27,13 @@ public class DashboardPresenter implements FetchPredictionsOutputBoundary {
     }
 
     @Override
-    public void prepareFailView(String errorMessage){ System.out.println("error?");}
+    public void prepareFailView(String errorMessage){
+        final DashboardState dashboardState = dashboardViewModel.getState();
+
+        dashboardState.setFetchError(errorMessage);
+
+        dashboardViewModel.notifyStateChanged();
+    }
 
 
     public void switchToLoginView(){

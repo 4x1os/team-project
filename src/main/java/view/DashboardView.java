@@ -9,6 +9,7 @@ import interface_adapter.dashboard.DashboardState;
 import interface_adapter.dashboard.DashboardViewModel;
 import interface_adapter.dashboard.DashboardViewModelListener;
 import interface_adapter.login.LoginViewModel;
+import interface_adapter.signup.SignupState;
 
 import javax.swing.*;
 import java.awt.*;
@@ -31,7 +32,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         this.dashboardViewModel = dashboardViewModel;
         this.dashboardViewModel.addListener(this);
 
-        final JLabel title = new JLabel("Dashboard");
+        final JLabel title = new JLabel(DashboardViewModel.DASHBOARD_TITLE);
 
         addPrediction = new JButton("Create prediction");
 
@@ -71,6 +72,12 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
 
     @Override
     public void stateChanged(){
+        final DashboardState currentState = dashboardViewModel.getState();
+
+        if (currentState.getFetchError() != null) {
+            JOptionPane.showMessageDialog(this, currentState.getFetchError());
+        }
+
         setFields(dashboardViewModel.getState());
     }
 

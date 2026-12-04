@@ -8,7 +8,13 @@ import java.util.List;
 public class DashboardState {
     private List<Prediction> list = new ArrayList<Prediction>();
 
+    private String fetchError = "";
+
     public List<Prediction> getPredictions() { return list; }
 
     public void setPredictions(List<Prediction> list) { this.list = list; }
+
+    public String getFetchError() { return this.fetchError; }
+
+    public void setFetchError(String error) { this.fetchError = error; }
 }

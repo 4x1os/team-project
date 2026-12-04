@@ -12,6 +12,7 @@ public class DashboardViewModel {
     private DashboardState state = new DashboardState();
 
     public static final String VIEW_NAME = "dashboard";
+    public static final String DASHBOARD_TITLE = "Dashboard";
 
     public DashboardState getState(){
         return this.state;

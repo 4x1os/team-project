@@ -28,8 +28,13 @@ public class CreatePredictionPresenter implements CreatePredictionOutputBoundary
 
     @Override
     public void prepareFailView(String errorMessage){
-        System.out.println("big fails");
+
+        final CreatePredictionState predictionState = createPredictionViewModel.getState();
+        predictionState.setPredictionError(errorMessage);
+        createPredictionViewModel.notifyStateChanged();
     }
+
+
 
     public void switchToDashboardView(){
         viewManagerModel.setState(DashboardViewModel.VIEW_NAME);
