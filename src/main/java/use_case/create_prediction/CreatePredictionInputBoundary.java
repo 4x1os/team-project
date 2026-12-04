@@ -11,4 +11,6 @@ public interface CreatePredictionInputBoundary {
      */
     void execute(CreatePredictionInputData createPredictionInputData);
 
+    void switchToDashboardView();
+
 }

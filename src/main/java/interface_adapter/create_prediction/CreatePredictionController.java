@@ -16,4 +16,8 @@ public class CreatePredictionController {
         final CreatePredictionInputData createPredictionInputData = new CreatePredictionInputData(title, description, predictionOptions);
         createPredictionInteractor.execute(createPredictionInputData);
     }
+
+    public void switchToDashboardView(){
+        createPredictionInteractor.switchToDashboardView();
+    }
 }
