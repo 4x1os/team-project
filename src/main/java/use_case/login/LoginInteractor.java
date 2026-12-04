@@ -38,9 +38,9 @@ public class LoginInteractor implements LoginInputBoundary {
             loginPresenter.prepareFailView("Incorrect password");
         }
         else { //TEMP HOLDER
-            loginPresenter.prepareFailView("Credentials Verified");
             currentUserDataAccess.setUsername(username);
             friendsDAO.setCurrUser(username);
+            loginPresenter.prepareSuccessView(new LoginOutputData(username));
         }
     }
 

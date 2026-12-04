@@ -1,6 +1,7 @@
 package interface_adapter.login;
 
 import interface_adapter.ViewManagerModel;
+import interface_adapter.dashboard.DashboardViewModel;
 import interface_adapter.signup.SignupViewModel;
 import use_case.login.LoginOutputBoundary;
 import use_case.login.LoginOutputData;
@@ -25,6 +26,9 @@ public class LoginPresenter implements LoginOutputBoundary {
                 + loginOutputData.getUsername());
 
         loginViewModel.notifyStateChanged();
+
+        viewManagerModel.setState(DashboardViewModel.VIEW_NAME);
+        viewManagerModel.notifyViewChanged();
     }
     @Override
     public void prepareFailView(String errorMessage) {
