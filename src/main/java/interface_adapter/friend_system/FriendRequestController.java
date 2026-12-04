@@ -22,20 +22,13 @@ public class FriendRequestController {
         this.sendInputBoundary = sendInputBoundary;
     }
 
-    public void execute(AcceptFriendRequestInputBoundary r) {
-    }
+    public void execute(AcceptFriendRequestInputBoundary r) {}
 
-    public void execute(CancelFriendRequestInputBoundary r) {
+    public void execute(CancelFriendRequestInputBoundary r) {}
 
-    }
+    public void execute(RejectFriendRequestInputBoundary r) {}
 
-    public void execute(RejectFriendRequestInputBoundary r) {
-
-    }
-
-    public void execute(SendFriendRequestInputBoundary r) {
-
-    }
+    public void execute(SendFriendRequestInputBoundary r) {}
 //
 //    public void switchToListView() { inputBoundary.switchToListView(); }
 }

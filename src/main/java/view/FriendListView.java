@@ -13,7 +13,7 @@ import interface_adapter.friend_system.FriendListController;
 import interface_adapter.friend_system.FriendListViewModel;
 
 // is case senseitive
-public class FriendsListView extends JPanel {
+public class FriendListView extends JPanel {
     private final JTextField searchName;
     private JList<User> friendsGUIDisplay;
     private final DefaultListModel<User> friendsModel; // updates swing when components change
@@ -21,7 +21,7 @@ public class FriendsListView extends JPanel {
     private ArrayList<User> friendUsers = new ArrayList<>(); // TODO: change to draw from database insead
     private final ArrayList<String> suggestedFriendNames = new ArrayList<>();
 
-    public FriendsListView(
+    public FriendListView(
             FriendListController friendslistcontroller,
             FriendListViewModel friendlistvm,
             ActionListener clickFriendRequest) {
@@ -76,6 +76,9 @@ public class FriendsListView extends JPanel {
         scroll.setBorder(BorderFactory.createTitledBorder("Friend List"));
         add(scroll, BorderLayout.CENTER);
     }
+
+    public static void setFriendListController(FriendListController friendListController) {
+    } // TODO
 
     public void updateFriendList(ArrayList<User> friends) {
         friendUsers.clear();

@@ -8,6 +8,11 @@ import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.Firestore;
 
 import entity.User;
+import use_case.friend_list.FriendListDataInterface;
+import use_case.friend_request.accept_friend_request.AcceptFriendRequestDataInterface;
+import use_case.friend_request.cancel_friend_request.CancelFriendRequestDataInterface;
+import use_case.friend_request.reject_friend_request.RejectFriendRequestDataInterface;
+import use_case.friend_request.send_friend_request.SendFriendRequestDataInterface;
 import use_case.login.LoginUserDataInterface;
 import use_case.signup.SignupUserDataInterface;
 
@@ -18,7 +23,13 @@ import use_case.signup.SignupUserDataInterface;
  *   users/{username} -> { username, password, email, admin, tBucks,
  *                         totalPredictions, successfulPredictions }
  */
-public class UserDataAccessObject implements SignupUserDataInterface, LoginUserDataInterface {
+public class UserDataAccessObject implements
+        SignupUserDataInterface,
+        LoginUserDataInterface,
+        SendFriendRequestDataInterface,
+        AcceptFriendRequestDataInterface,
+        RejectFriendRequestDataInterface,
+        CancelFriendRequestDataInterface {
     private static final String USERS = "users";
 
     private final Firestore database;

@@ -1,13 +1,18 @@
 package use_case.login;
 
+import data.CurrentUserDataAccess;
+
 public class LoginInteractor implements LoginInputBoundary {
     private final LoginUserDataInterface userDataAccessObject;
     private final LoginOutputBoundary loginPresenter;
+    private final CurrentUserDataAccess currentUserDataAccess;
 
     public LoginInteractor(LoginUserDataInterface userDataAccessObject,
-                           LoginOutputBoundary loginPresenter) {
+                           LoginOutputBoundary loginPresenter,
+                           CurrentUserDataAccess currentUserDataAccess) {
         this.userDataAccessObject = userDataAccessObject;
         this.loginPresenter = loginPresenter;
+        this.currentUserDataAccess = currentUserDataAccess;
     }
 
     @Override
@@ -31,6 +36,7 @@ public class LoginInteractor implements LoginInputBoundary {
         }
         else { //TEMP HOLDER
             loginPresenter.prepareFailView("Credentials Verified");
+            currentUserDataAccess.setUsername(username);
         }
     }
 

@@ -3,9 +3,15 @@ package app;
 import javax.swing.*;
 import java.awt.CardLayout;
 
-import view.ViewManager;
-import view.SignupView;
-import view.LoginView;
+import data.CurrentUserDataAccess;
+import data.FileUserFriendshipsDataAccessObject;
+import interface_adapter.friend_system.FriendListController;
+import interface_adapter.friend_system.FriendListPresenter;
+import interface_adapter.friend_system.FriendListViewModel;
+import interface_adapter.friend_system.FriendRequestViewModel;
+import use_case.friend_list.FriendListInteractor;
+import use_case.friend_list.FriendListOutputBoundary;
+import view.*;
 
 import data.Database;
 import data.UserDataAccessObject;
@@ -33,8 +39,6 @@ import use_case.login.LoginOutputBoundary;
 
 import entity.UserFactory;
 // TEMP //
-import temp_data_access_TAM.FileUserDataAccessObject;
-
 
 
 public class AppBuilder {
@@ -51,15 +55,22 @@ public class AppBuilder {
 
     private Database database = new Database();
     private UserDataAccessObject userDataAccessObject = new UserDataAccessObject(database.getDatabase());
+    private FileUserFriendshipsDataAccessObject userFriendshipsDataAcessObject = new FileUserFriendshipsDataAccessObject()
     private SignupView signupView;
     private SignupViewModel signupViewModel;
     private LoginView loginView;
     private LoginViewModel loginViewModel;
+    private FriendListView friendsListView;
+    private FriendListViewModel friendListViewModel;
+    private FriendRequestView friendRequestView;
+    private FriendRequestViewModel friendRequestViewModel;
+    private CurrentUserDataAccess currentUser;
 
     public AppBuilder addSignupView() {
         signupViewModel = new SignupViewModel();
         signupView = new SignupView(signupViewModel);
         cardPanel.add(signupView, SignupViewModel.VIEW_NAME);
+        currentUser = new CurrentUserDataAccess();
         return this;
     }
 
@@ -97,13 +108,28 @@ public class AppBuilder {
                 new LoginPresenter(viewManagerModel, loginViewModel);
 
         final LoginInputBoundary loginInteractor =
-                new LoginInteractor(userDataAccessObject, loginOutputBoundary);
+                new LoginInteractor(userDataAccessObject, loginOutputBoundary, currentUser);
 
         LoginController loginController =
                 new LoginController(loginInteractor);
 
         loginView.setLoginController(loginController);
         return this;
+    }
+
+    public AppBuilder addFriendListUseCase() {
+        final FriendListOutputBoundary friendListOutputBoundary =
+                new FriendListPresenter();
+        final FriendListInteractor friendListInteractor =
+                new FriendListInteractor();
+        FriendListController friendListController =
+                new FriendListController();
+        FriendListView.setFriendListController(friendListController);
+        return this;
+    }
+
+    public AppBuilder addFriendRequestUseCases() {
+        ...
     }
 
     public JFrame build() {
