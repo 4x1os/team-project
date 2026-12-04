@@ -2,10 +2,6 @@ package interface_adapter.friend_system;
 import interface_adapter.ViewManagerModel;
 import use_case.friend_request.FriendRequestOutputBoundary;
 import use_case.friend_request.FriendRequestOutputData;
-import use_case.friend_request.accept_friend_request.AcceptFriendRequestOutputBoundary;
-import use_case.friend_request.cancel_friend_request.CancelFriendRequestOutputBoundary;
-import use_case.friend_request.reject_friend_request.RejectFriendRequestOutputBoundary;
-import use_case.friend_request.send_friend_request.SendFriendRequestOutputBoundary;
 
 public class FriendRequestPresenter implements FriendRequestOutputBoundary
         {

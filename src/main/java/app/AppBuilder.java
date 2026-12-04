@@ -10,13 +10,13 @@ import use_case.friend_list.FriendListInteractor;
 import use_case.friend_list.FriendListOutputBoundary;
 import use_case.friend_request.accept_friend_request.AcceptFriendRequestInputBoundary;
 import use_case.friend_request.accept_friend_request.AcceptFriendRequestInteractor;
-import use_case.friend_request.accept_friend_request.AcceptFriendRequestOutputBoundary;
 import use_case.friend_request.cancel_friend_request.CancelFriendRequestInputBoundary;
 import use_case.friend_request.cancel_friend_request.CancelFriendRequestInteractor;
 import use_case.friend_request.reject_friend_request.RejectFriendRequestInputBoundary;
 import use_case.friend_request.reject_friend_request.RejectFriendRequestInteractor;
 import use_case.friend_request.send_friend_request.SendFriendRequestInputBoundary;
 import use_case.friend_request.send_friend_request.SendFriendRequestInteractor;
+import use_case.friend_request.FriendRequestOutputBoundary;
 import view.*;
 
 import data.Database;
@@ -61,14 +61,19 @@ public class AppBuilder {
 
     private Database database = new Database();
     private UserDataAccessObject userDataAccessObject = new UserDataAccessObject(database.getDatabase());
+
     private SignupView signupView;
     private SignupViewModel signupViewModel;
+
     private LoginView loginView;
     private LoginViewModel loginViewModel;
+
     private FriendListView friendsListView;
     private FriendListViewModel friendListViewModel;
+
     private FriendRequestView friendRequestView;
     private FriendRequestViewModel friendRequestViewModel;
+
     private CurrentUserDataAccess currentUser = new CurrentUserDataAccess();
     private FileUserFriendshipsDataAccessObject friendshipDAO = new FileUserFriendshipsDataAccessObject();
     // todo: parameters for these two
@@ -124,18 +129,20 @@ public class AppBuilder {
     }
 
     public AppBuilder addFriendListUseCase() {
+        friendListViewModel = new FriendListViewModel();
         final FriendListOutputBoundary friendListOutputBoundary =
                 new FriendListPresenter(friendListViewModel, viewManagerModel);
         final FriendListInteractor friendListInteractor =
-                new FriendListInteractor(userFriendshipsDataAcessObject, friendListOutputBoundary); // TODO: pretend this works idk
+                new FriendListInteractor(friendshipDAO, friendListOutputBoundary); // TODO: pretend this works idk
         FriendListController friendListController =
-                new FriendListController(friendListInteractor);
-        FriendListView.setFriendListController(friendListController); // TODO: does this work ... im so tired...
+                new FriendListController(friendListInteractor, viewManagerModel);
+        friendsListView = new FriendListView(friendListController, friendListViewModel)
         return this;
     }
 
     public AppBuilder addFriendRequestUseCases() {
-        final FriendRequestOutputBoundary outputBoundary =
+        friendRequestViewModel = new FriendRequestViewModel();
+        final FriendRequestOutputBoundary friendRequestOutputBoundary =
                 new FriendRequestPresenter(
                         friendRequestViewModel,
                         viewManagerModel
@@ -143,24 +150,28 @@ public class AppBuilder {
         final AcceptFriendRequestInputBoundary acceptInteractor =
                 new AcceptFriendRequestInteractor(
                         friendshipDAO,
-                        outputBoundary
+                        userDataAccessObject,
+                        friendRequestOutputBoundary
                 );
         final CancelFriendRequestInputBoundary cancelInteractor =
                 new CancelFriendRequestInteractor(
                         friendshipDAO,
-                        outputBoundary
+                        userDataAccessObject,
+                        friendRequestOutputBoundary
                 );
         final RejectFriendRequestInputBoundary rejectInteractor =
                 new RejectFriendRequestInteractor(
                         friendshipDAO,
-                        outputBoundary
+                        userDataAccessObject,
+                        friendRequestOutputBoundary
                 );
         final SendFriendRequestInputBoundary sendInteractor =
                 new SendFriendRequestInteractor(
                         friendshipDAO,
-                        outputBoundary
+                        userDataAccessObject,
+                        friendRequestOutputBoundary
                 );
-        final FriendRequestController friendRequestController =
+        FriendRequestController friendRequestController =
                 new FriendRequestController(
                         acceptInteractor,
                         cancelInteractor,

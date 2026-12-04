@@ -1,13 +1,15 @@
 package interface_adapter.friend_system;
-
+import interface_adapter.ViewManagerModel;
 import use_case.friend_list.FriendListInputBoundary;
 import use_case.friend_list.FriendListInputData;
 
 public class FriendListController {
     private final FriendListInputBoundary inputBoundary; // for the sake oc clean architeucr
+    private ViewManagerModel viewManagerModel;
 
     public FriendListController(FriendListInputBoundary inputBoundary) {
         this.inputBoundary = inputBoundary;
+        this.viewManagerModel = viewManagerModel;
     }
 
     public void execute() {
@@ -15,6 +17,9 @@ public class FriendListController {
         inputBoundary.execute(inputData);
     }
 
-    public void switchToRequestView() { inputBoundary.switchToRequestView(); }
+    public void switchToRequestView() {
+        viewManagerModel.setState(FriendRequestViewModel.VIEW_NAME);
+        viewManagerModel.notifyViewChanged();
+    }
 
 }

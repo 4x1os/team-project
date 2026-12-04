@@ -1,5 +1,7 @@
 package view;
 import entity.User;
+import interface_adapter.friend_system.FriendRequestController;
+
 import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
@@ -64,6 +66,10 @@ public class FriendRequestView extends JPanel {
 
         incomingRequestPanel.add(new JScrollPane(incomingRequestList), BorderLayout.CENTER);
         incomingRequestPanel.add(incomingRequestButtonPanel, BorderLayout.SOUTH);
+    }
+
+    public void setController(FriendRequestController friendRequestController) {
+        // TOODO: set contorler
     }
     // TODO: updates, refreshes, lists
 }

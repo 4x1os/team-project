@@ -40,6 +40,11 @@ public class FileUserFriendshipsDataAccessObject implements
         this.currUser = u;
     }
 
+    @Override
+    public void sendRequest(String recipient) {
+
+    }
+
     /**
      * The data recorded for each user.
      * Each user has their respective FriendDetail object.
@@ -134,6 +139,16 @@ public class FileUserFriendshipsDataAccessObject implements
         return retlist;
     }
 
+    public boolean friendExists(String name) {
+        Database base = loadDatabase();
+        ArrayList<String> list = getUserFriendshipData(this.currUser, base).friendlist;
+        for (String s : list) {
+            if (s.equals(this.currUser)) {
+                return true;
+            }
+        } return false;
+    }
+
     public ArrayList<User> getIncomingRequests() {
         Database base = loadDatabase();
         ArrayList<String> list = getUserFriendshipData(this.currUser, base).incomingRequests;
@@ -144,15 +159,15 @@ public class FileUserFriendshipsDataAccessObject implements
         return retlist;
     }
 
-    public Boolean incomingRequestExists(String name) {
+    public Boolean incomingRequestExists(String sender) {
         Database base = loadDatabase();
         ArrayList<String> incomingRequests = getUserFriendshipData(this.currUser, base).incomingRequests;
         for (String incomingRequest : incomingRequests) {
-            if (incomingRequest.equals(name)) {
+            if (incomingRequest.equals(sender)) {
                 break;
             }
         }
-        ArrayList<String> pendingRequests = getUserFriendshipData(name, base).pendingRequests;
+        ArrayList<String> pendingRequests = getUserFriendshipData(sender, base).pendingRequests;
         for (String pendingRequest : pendingRequests) {
             if (pendingRequest.equals(this.currUser)) {
                 return true;
@@ -171,15 +186,15 @@ public class FileUserFriendshipsDataAccessObject implements
         return retlist;
     }
 
-    public Boolean pendingRequestExists(String name) {
+    public Boolean pendingRequestExists(String recipient) {
         Database base = loadDatabase();
         ArrayList<String> pendingRequests = getUserFriendshipData(this.currUser, base).pendingRequests;
         for (String pendingRequest : pendingRequests) {
-            if (pendingRequest.equals(name)) {
+            if (pendingRequest.equals(recipient)) {
                 break;
             }
         }
-        ArrayList<String> incomingRequests = getUserFriendshipData(name, base).incomingRequests;
+        ArrayList<String> incomingRequests = getUserFriendshipData(recipient, base).incomingRequests;
         for (String incomingRequest : incomingRequests) {
             if (incomingRequest.equals(this.currUser)) {
                 return true;
@@ -188,25 +203,25 @@ public class FileUserFriendshipsDataAccessObject implements
         return false;
     }
 
-    public void createRequest(String name) {
+    public void createRequest(String recipient) {
         Database base = loadDatabase();
         ArrayList<String> pendingRequests = getUserFriendshipData(this.currUser, base).pendingRequests;
-        pendingRequests.add(name);
-        ArrayList<String> userIncomingRequests = getUserFriendshipData(name, base).incomingRequests;
+        pendingRequests.add(recipient);
+        ArrayList<String> userIncomingRequests = getUserFriendshipData(recipient, base).incomingRequests;
         userIncomingRequests.add(this.currUser);
         updateDatabase(base);
     }
 
-    public void deleteRequest(String name) {
+    public void deletePendingRequest(String recipient) {
         Database base = loadDatabase();
         ArrayList<String> pendingRequests = getUserFriendshipData(this.currUser, base).pendingRequests;
         for (int i = 0; i < pendingRequests.size(); i++) {
-            if (pendingRequests.get(i).equals(name)) {
+            if (pendingRequests.get(i).equals(recipient)) {
                 pendingRequests.remove(i);
                 break;
             }
         }
-        ArrayList<String> userIncomingRequests = getUserFriendshipData(name, base).incomingRequests;
+        ArrayList<String> userIncomingRequests = getUserFriendshipData(recipient, base).incomingRequests;
         for (int i = 0; i < userIncomingRequests.size(); i++) {
             if (userIncomingRequests.get(i).equals(this.currUser)) {
                 userIncomingRequests.remove(i);
@@ -215,4 +230,30 @@ public class FileUserFriendshipsDataAccessObject implements
         }
         updateDatabase(base);
     }
+
+    public void deleteIncomingRequest(String sender) {
+        Database base = loadDatabase();
+        ArrayList<String> pendingRequests = getUserFriendshipData(sender, base).pendingRequests;
+        for (int i = 0; i < pendingRequests.size(); i++) {
+            if (pendingRequests.get(i).equals(this.currUser)) {
+                pendingRequests.remove(i);
+                break;
+            }
+        }
+        ArrayList<String> userIncomingRequests = getUserFriendshipData(this.currUser, base).incomingRequests;
+        for (int i = 0; i < userIncomingRequests.size(); i++) {
+            if (userIncomingRequests.get(i).equals(sender)) {
+                userIncomingRequests.remove(i);
+                break;
+            }
+        }
+        updateDatabase(base);
+    }
+
+    public void addFriend(String name) {
+        Database base = loadDatabase();
+        this.getUserFriendshipData(name, base).friendlist.add(this.currUser);
+        this.getUserFriendshipData(this.currUser, base).friendlist.add(name);
+    }
+
 }

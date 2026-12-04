@@ -6,7 +6,9 @@ import use_case.friend_request.accept_friend_request.AcceptFriendRequestInputDat
 import use_case.friend_request.cancel_friend_request.CancelFriendRequestInputBoundary;
 import use_case.friend_request.cancel_friend_request.CancelFriendRequestInputData;
 import use_case.friend_request.reject_friend_request.RejectFriendRequestInputBoundary;
+import use_case.friend_request.reject_friend_request.RejectFriendRequestInputData;
 import use_case.friend_request.send_friend_request.SendFriendRequestInputBoundary;
+import use_case.friend_request.send_friend_request.SendFriendRequestInputData;
 
 public class FriendRequestController {
     private final AcceptFriendRequestInputBoundary acceptInputBoundary;
@@ -30,26 +32,26 @@ public class FriendRequestController {
 
     public void accept(String sender) {
         AcceptFriendRequestInputData input =
-                new AcceptFriendRequestInputData(currentUser, sender);
+                new AcceptFriendRequestInputData(currentUser.getUsername(), sender);
         acceptInputBoundary.execute(input);
     }
 
     public void cancel(String recipient) {
         CancelFriendRequestInputData input =
-                new CancelFriendRequestInputData(currentUser, recipient);
-        cancelInputBoundary.execute(input);
+                new CancelFriendRequestInputData(currentUser.getUsername(), recipient);
+        cancelInputBoundary.execute(currentUser, input);
     }
 
     public void reject(String sender) {
-        RejectFriendRequestInputBoundary input =
-                new RejectFriendRequestInputBoundary(currentUser, sender);
-        rejectInputBoundary.execute(input);
+        RejectFriendRequestInputData input =
+                new RejectFriendRequestInputData(currentUser.getUsername(), sender);
+        rejectInputBoundary.execute(currentUser, input);
     }
 
     public void send(String recipient) {
-        SendFriendRequestInputBoundary input =
-                new SendFriendRequestInputBoundary(currentUser, recipient);
-        sendInputBoundary.execute(input);
+        SendFriendRequestInputData input =
+                new SendFriendRequestInputData(currentUser.getUsername(), recipient);
+        sendInputBoundary.execute(currentUser, input);
     }
 //
 //    public void switchToListView() { inputBoundary.switchToListView(); }

@@ -25,11 +25,7 @@ import use_case.signup.SignupUserDataInterface;
  */
 public class UserDataAccessObject implements
         SignupUserDataInterface,
-        LoginUserDataInterface,
-        SendFriendRequestDataInterface,
-        AcceptFriendRequestDataInterface,
-        RejectFriendRequestDataInterface,
-        CancelFriendRequestDataInterface {
+        LoginUserDataInterface {
     private static final String USERS = "users";
 
     private final Firestore database;

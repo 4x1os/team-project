@@ -10,6 +10,8 @@ public class Main {
             JFrame application = app
                     .addLoginView()
                     .addSignupView()
+                    .addFriendListUseCase()
+                    .addFriendRequestUseCases()
                     .addSignupUseCase()
                     .addLoginUseCase()
                     .build();
