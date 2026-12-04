@@ -66,6 +66,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         buttonsPanel.add(refreshPredictions);
         buttonsPanel.add(logout);
 
+        greetings.setBorder(BorderFactory.createEmptyBorder(0, 15, 0, 10));
         board.add(greetings, BorderLayout.WEST);
         board.add(buttonsPanel, BorderLayout.EAST);
 
