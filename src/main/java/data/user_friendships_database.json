@@ -1,0 +1,58 @@
+{
+  "frienshipmapping":[
+    {
+      "user": "Aang",
+      "friends": [
+        "Katara"
+      ],
+      "requests": {
+        "pending": [
+          "Sokka"
+        ],
+        "incoming": [
+          "Toph"
+        ]
+      }
+    },
+    {
+      "user": "Katara",
+      "friends": [
+        "Aang"
+      ],
+      "requests": {
+        "pending": [
+          "Toph"
+        ],
+        "incoming": [
+          "Sokka"
+        ]
+      }
+    },    {
+      "user": "Toph",
+      "friends": [
+        "Sokka"
+      ],
+      "requests": {
+        "pending": [
+          "Aang"
+        ],
+        "incoming": [
+          "Katara"
+        ]
+      }
+    },    {
+      "user": "Sokka",
+      "friends": [
+        "Toph"
+      ],
+      "requests": {
+        "pending": [
+          "Aang"
+        ],
+        "incoming": [
+          "Katara"
+        ]
+      }
+    }
+  ]
+}

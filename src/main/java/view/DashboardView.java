@@ -8,6 +8,7 @@ import interface_adapter.dashboard.DashboardController;
 import interface_adapter.dashboard.DashboardState;
 import interface_adapter.dashboard.DashboardViewModel;
 import interface_adapter.dashboard.DashboardViewModelListener;
+import interface_adapter.friend_system.FriendListViewModel;
 import interface_adapter.login.LoginViewModel;
 
 import javax.swing.*;
@@ -19,24 +20,27 @@ import java.util.List;
 public class DashboardView extends JPanel implements ActionListener, DashboardViewModelListener {
 
     private final DashboardViewModel dashboardViewModel;
+    private final ViewManagerModel viewManagerModel;
     private final JPanel board = new JPanel();
     private final JPanel field = new JPanel();
     private DashboardController controller = null;
+    private final JButton goToFriendList;
     private final JButton addPrediction;
     private final JButton refreshPredictions;
     private final JButton logout;
     private final JScrollPane scrollFrame = new JScrollPane(field);
 
-    public DashboardView(DashboardViewModel dashboardViewModel){
+    public DashboardView(DashboardViewModel dashboardViewModel, ViewManagerModel viewManagerModel){
         this.dashboardViewModel = dashboardViewModel;
         this.dashboardViewModel.addListener(this);
+        this.viewManagerModel = viewManagerModel;
 
         final JLabel title = new JLabel("Dashboard");
 
         addPrediction = new JButton("Create prediction");
 
         refreshPredictions = new JButton("Refresh");
-
+        goToFriendList = new JButton("Friend List");
         logout = new JButton("Logout");
 
         addPrediction.addActionListener(e ->{
@@ -46,6 +50,11 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         refreshPredictions.addActionListener(e ->{
             controller.execute();
             System.out.println("clicked refresh");
+        });
+
+        goToFriendList.addActionListener(e -> {
+            this.viewManagerModel.setState(FriendListViewModel.VIEW_NAME);
+            this.viewManagerModel.notifyViewChanged();
         });
 
         logout.addActionListener(e ->{

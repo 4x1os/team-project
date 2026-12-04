@@ -1,17 +1,19 @@
 package use_case.signup;
 
+import data.FileUserFriendshipsDataAccessObject;
 import entity.User;
 import entity.UserFactory;
-
-public class SignupInteractor implements SignupInputBoundary{
+public class SignupInteractor implements SignupInputBoundary {
     private final SignupUserDataInterface userDataAccessObject;
+    private final FileUserFriendshipsDataAccessObject friendshipsDAO;
     private final SignupOutputBoundary userPresenter;
     private final UserFactory userFactory;
 
-    public SignupInteractor(SignupUserDataInterface signupDataAccessInterface,
+    public SignupInteractor(SignupUserDataInterface signupDataAccessInterface, FileUserFriendshipsDataAccessObject friendshipsDAO,
                             SignupOutputBoundary signupOutputBoundary,
                             UserFactory userFactory) {
         this.userDataAccessObject = signupDataAccessInterface;
+        this.friendshipsDAO = friendshipsDAO;
         this.userPresenter = signupOutputBoundary;
         this.userFactory = userFactory;
     }
@@ -64,7 +66,9 @@ public class SignupInteractor implements SignupInputBoundary{
             final User user = userFactory.createUser(username, password, email);
 
             // Saves data to Data Storage, sends to Output, and Success Presenter
+            // Saves data to UserFriendData as well
             userDataAccessObject.save(user);
+            friendshipsDAO.addNewUser(username);
             final SignupOutputData signupOutputData =
                     new SignupOutputData(user.getUsername());
             userPresenter.prepareSuccessView(signupOutputData);
