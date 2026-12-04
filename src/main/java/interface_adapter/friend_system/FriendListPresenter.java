@@ -20,7 +20,7 @@ public class FriendListPresenter implements FriendListOutputBoundary {
 
     @Override
     public void switchToRequestView() {
-        viewManagerModel.setState(LoginViewModel.VIEW_NAME);
+        viewManagerModel.setState(FriendRequestViewModel.VIEW_NAME);
         viewManagerModel.notifyViewChanged();
     }
 }

@@ -19,7 +19,9 @@ public class FileUserFriendshipsDataAccessObject implements FriendRequestDataInt
     private final Path dataFilePath;
     private final FileUserDataAccessObject userdataDAO;
 
-    public FileUserFriendshipsDataAccessObject(String username, String filename, FileUserDataAccessObject data) {
+    public FileUserFriendshipsDataAccessObject(
+            String username, String filename, FileUserDataAccessObject data
+    ) {
         this.currUser = username;
         this.gson = new GsonBuilder().create();
         this.dataFilePath = Paths.get(filename);
