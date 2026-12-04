@@ -25,5 +25,13 @@ public class FetchPredictionsInteractor implements FetchPredictionsInputBoundary
 
     }
 
+    public void switchToCreatePredictionView(){
+        dashboardPresenter.switchToCreatePredictionView();
+    }
+
+    public void switchToLoginView() {
+        dashboardPresenter.switchToLoginView();
+    }
+
 
 }

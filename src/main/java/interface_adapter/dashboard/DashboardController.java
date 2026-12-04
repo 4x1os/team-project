@@ -18,4 +18,11 @@ public class DashboardController {
         fetchPredictionsInteractor.execute(inputData);
     }
 
+    public void switchToCreatePredictionView(){
+        fetchPredictionsInteractor.switchToCreatePredictionView();
+    }
+
+    public void switchToLoginView(){
+        fetchPredictionsInteractor.switchToLoginView();
+    }
 }
