@@ -4,7 +4,6 @@ import com.google.gson.GsonBuilder;
 import entity.User;
 import temp_data_access_TAM.FileUserDataAccessObject;
 import use_case.friend_list.FriendListDataInterface;
-import use_case.friend_request.FriendRequestDataInterface;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -13,7 +12,12 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 
-public class FileUserFriendshipsDataAccessObject implements FriendRequestDataInterface, FriendListDataInterface {
+public class FileUserFriendshipsDataAccessObject implements
+//        SendFriendRequestDataInterface,
+//        CancelFriendRequestDataInterface,
+//        AcceptFriendRequestDataInterface,
+//        RejectFriendRequestDataInterface,
+        FriendListDataInterface {
     private final String currUser;
     private final Gson gson;
     private final Path dataFilePath;

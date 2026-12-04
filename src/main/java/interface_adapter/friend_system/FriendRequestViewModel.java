@@ -18,4 +18,4 @@ public class FriendRequestViewModel {
         support.addPropertyChangeListener(listener);
     }
 }
-// TODO
+// TODO: fi x, add listener for accepting/rejecting friend requests
