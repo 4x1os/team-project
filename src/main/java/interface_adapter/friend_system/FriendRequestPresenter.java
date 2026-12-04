@@ -19,16 +19,18 @@ public class FriendRequestPresenter implements FriendRequestOutputBoundary
     @Override
     public void prepareSuccessView(FriendRequestOutputData outputData) {
         friendRequestViewModel.setMessage(outputData.getMessage());
+        friendRequestViewModel.firePropertyChanged();
     }
 
     @Override
     public void prepareFailView(String error) {
         friendRequestViewModel.setMessage(error);
+        friendRequestViewModel.firePropertyChanged();
     }
 
     @Override
     public void switchToFriendListView() {
         viewManagerModel.setState(FriendListViewModel.VIEW_NAME);
-        viewManagerModel.firePropertyChanged();
+        viewManagerModel.notifyViewChanged();
     }
 }

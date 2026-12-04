@@ -53,6 +53,6 @@ public class FriendRequestController {
                 new SendFriendRequestInputData(currentUser.getUsername(), recipient);
         sendInputBoundary.execute(currentUser, input);
     }
-//
-//    public void switchToListView() { inputBoundary.switchToListView(); }
+
+    public void switchToListView() { inputBoundary.switchToListView(); }
 }
