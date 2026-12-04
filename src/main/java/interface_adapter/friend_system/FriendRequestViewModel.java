@@ -8,14 +8,19 @@ import java.util.ArrayList;
 public class FriendRequestViewModel {
     private final PropertyChangeSupport support =
             new PropertyChangeSupport(this);
+    public static final String VIEW_NAME = "friend requests";
+    private String message = "";
+
+    public String getMessage() {
+        return message;
+    }
+    public void setMessage(String message) { this.message = message; }
 
     public void firePropertyChanged() {
-        support.firePropertyChange("incomingRequests", null, incomingRequests);
-        support.firePropertyChange("outgoingRequests", null, outgoingRequests);
+        support.firePropertyChange("message", null, message);
     }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
         support.addPropertyChangeListener(listener);
     }
 }
-// TODO: fi x, add listener for accepting/rejecting friend requests

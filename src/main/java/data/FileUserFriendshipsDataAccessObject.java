@@ -22,7 +22,7 @@ public class FileUserFriendshipsDataAccessObject implements
         AcceptFriendRequestDataInterface,
         RejectFriendRequestDataInterface,
         FriendListDataInterface {
-    private final String currUser;
+    private String currUser;
     private final Gson gson;
     private final Path dataFilePath;
     private final FileUserDataAccessObject userdataDAO;
@@ -35,6 +35,9 @@ public class FileUserFriendshipsDataAccessObject implements
         this.dataFilePath = Paths.get(filename);
         this.userdataDAO = data;
         createFile();
+    }
+    public void setCurrUser(String u) {
+        this.currUser = u;
     }
 
     /**

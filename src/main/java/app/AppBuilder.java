@@ -5,12 +5,18 @@ import java.awt.CardLayout;
 
 import data.CurrentUserDataAccess;
 import data.FileUserFriendshipsDataAccessObject;
-import interface_adapter.friend_system.FriendListController;
-import interface_adapter.friend_system.FriendListPresenter;
-import interface_adapter.friend_system.FriendListViewModel;
-import interface_adapter.friend_system.FriendRequestViewModel;
+import interface_adapter.friend_system.*;
 import use_case.friend_list.FriendListInteractor;
 import use_case.friend_list.FriendListOutputBoundary;
+import use_case.friend_request.accept_friend_request.AcceptFriendRequestInputBoundary;
+import use_case.friend_request.accept_friend_request.AcceptFriendRequestInteractor;
+import use_case.friend_request.accept_friend_request.AcceptFriendRequestOutputBoundary;
+import use_case.friend_request.cancel_friend_request.CancelFriendRequestInputBoundary;
+import use_case.friend_request.cancel_friend_request.CancelFriendRequestInteractor;
+import use_case.friend_request.reject_friend_request.RejectFriendRequestInputBoundary;
+import use_case.friend_request.reject_friend_request.RejectFriendRequestInteractor;
+import use_case.friend_request.send_friend_request.SendFriendRequestInputBoundary;
+import use_case.friend_request.send_friend_request.SendFriendRequestInteractor;
 import view.*;
 
 import data.Database;
@@ -55,7 +61,6 @@ public class AppBuilder {
 
     private Database database = new Database();
     private UserDataAccessObject userDataAccessObject = new UserDataAccessObject(database.getDatabase());
-    private FileUserFriendshipsDataAccessObject userFriendshipsDataAcessObject = new FileUserFriendshipsDataAccessObject()
     private SignupView signupView;
     private SignupViewModel signupViewModel;
     private LoginView loginView;
@@ -64,13 +69,14 @@ public class AppBuilder {
     private FriendListViewModel friendListViewModel;
     private FriendRequestView friendRequestView;
     private FriendRequestViewModel friendRequestViewModel;
-    private CurrentUserDataAccess currentUser;
+    private CurrentUserDataAccess currentUser = new CurrentUserDataAccess();
+    private FileUserFriendshipsDataAccessObject friendshipDAO = new FileUserFriendshipsDataAccessObject();
+    // todo: parameters for these two
 
     public AppBuilder addSignupView() {
         signupViewModel = new SignupViewModel();
         signupView = new SignupView(signupViewModel);
         cardPanel.add(signupView, SignupViewModel.VIEW_NAME);
-        currentUser = new CurrentUserDataAccess();
         return this;
     }
 
@@ -108,7 +114,7 @@ public class AppBuilder {
                 new LoginPresenter(viewManagerModel, loginViewModel);
 
         final LoginInputBoundary loginInteractor =
-                new LoginInteractor(userDataAccessObject, loginOutputBoundary, currentUser);
+                new LoginInteractor(userDataAccessObject, loginOutputBoundary, currentUser, friendshipDAO);
 
         LoginController loginController =
                 new LoginController(loginInteractor);
@@ -119,18 +125,52 @@ public class AppBuilder {
 
     public AppBuilder addFriendListUseCase() {
         final FriendListOutputBoundary friendListOutputBoundary =
-                new FriendListPresenter();
+                new FriendListPresenter(friendListViewModel, viewManagerModel);
         final FriendListInteractor friendListInteractor =
-                new FriendListInteractor();
+                new FriendListInteractor(userFriendshipsDataAcessObject, friendListOutputBoundary); // TODO: pretend this works idk
         FriendListController friendListController =
-                new FriendListController();
-        FriendListView.setFriendListController(friendListController);
+                new FriendListController(friendListInteractor);
+        FriendListView.setFriendListController(friendListController); // TODO: does this work ... im so tired...
         return this;
     }
 
     public AppBuilder addFriendRequestUseCases() {
-        ...
-    }
+        final FriendRequestOutputBoundary outputBoundary =
+                new FriendRequestPresenter(
+                        friendRequestViewModel,
+                        viewManagerModel
+                );
+        final AcceptFriendRequestInputBoundary acceptInteractor =
+                new AcceptFriendRequestInteractor(
+                        friendshipDAO,
+                        outputBoundary
+                );
+        final CancelFriendRequestInputBoundary cancelInteractor =
+                new CancelFriendRequestInteractor(
+                        friendshipDAO,
+                        outputBoundary
+                );
+        final RejectFriendRequestInputBoundary rejectInteractor =
+                new RejectFriendRequestInteractor(
+                        friendshipDAO,
+                        outputBoundary
+                );
+        final SendFriendRequestInputBoundary sendInteractor =
+                new SendFriendRequestInteractor(
+                        friendshipDAO,
+                        outputBoundary
+                );
+        final FriendRequestController friendRequestController =
+                new FriendRequestController(
+                        acceptInteractor,
+                        cancelInteractor,
+                        rejectInteractor,
+                        sendInteractor,
+                        currentUser
+                );
+        friendRequestView.setController(friendRequestController);
+        return this;
+    } // todo: something heree. needs to eb done
 
     public JFrame build() {
         final JFrame application = new JFrame("UofT Polymarket");
