@@ -21,6 +21,7 @@ import java.util.Objects;
 public class CreatePredictionView extends JPanel implements ActionListener, CreatePredictionViewModelListener {
 
     private final CreatePredictionViewModel createPredictionViewModel;
+    private final DashboardViewModel dashboardViewModel;
     private final JPanel field = new JPanel();
     private final JTextField titleField;
     private final JTextArea descriptionArea;
@@ -31,8 +32,10 @@ public class CreatePredictionView extends JPanel implements ActionListener, Crea
     private final JButton cancel;
     private CreatePredictionController controller = null;
 
-    public CreatePredictionView(CreatePredictionViewModel createPredictionViewModel){
+    public CreatePredictionView(CreatePredictionViewModel createPredictionViewModel, DashboardViewModel dashboardViewModel){
         this.createPredictionViewModel = createPredictionViewModel;
+        this.dashboardViewModel = dashboardViewModel;
+        this.createPredictionViewModel.addListener(this);
         field.setLayout(new BoxLayout(field, BoxLayout.Y_AXIS));
         titleField = new JTextField(25);
         descriptionArea = new JTextArea(5,25);
@@ -50,7 +53,8 @@ public class CreatePredictionView extends JPanel implements ActionListener, Crea
             controller.execute(
                     titleField.getText(),
                     descriptionArea.getText(),
-                    optionList
+                    optionList,
+                    this.dashboardViewModel.getState().getUsername()
 
             );
             clearFields();

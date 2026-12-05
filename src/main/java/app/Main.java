@@ -11,8 +11,8 @@ public class Main {
         JFrame application = appBuilder
                 .addLoginView()
                 .addSignupView()
-                .addCreatePredictionView()
                 .addDashboardView()
+                .addCreatePredictionView()
                 .addLoginUseCase()
                 .addSignupUseCase()
                 .addCreatePredictionUseCase()

@@ -7,6 +7,7 @@ public class Prediction {
 
     private final String title;
     private final String description;
+    private final String author;
     private final List<PredictionOption> options;
 
     /**
@@ -16,7 +17,7 @@ public class Prediction {
      * @param options the list of selectable predictions
      * @throws IllegalArgumentException if the password or name are empty
      */
-    public Prediction(String title, String description, List<PredictionOption> options) {
+    public Prediction(String title, String description, List<PredictionOption> options, String author) {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("Title cannot be empty");
         }
@@ -30,6 +31,7 @@ public class Prediction {
         this.title = title;
         this.description = description;
         this.options = options;
+        this.author = author;
     }
 
     public String getTitle() {
@@ -42,4 +44,5 @@ public class Prediction {
     public List<PredictionOption> getOptions(){
         return options;
     }
+    public String getAuthor(){return author;}
 }

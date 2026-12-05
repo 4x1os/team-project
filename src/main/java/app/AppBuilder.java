@@ -84,7 +84,7 @@ public class AppBuilder {
     }
     public AppBuilder addCreatePredictionView(){
         createPredictionViewModel = new CreatePredictionViewModel();
-        createPredictionView = new CreatePredictionView(createPredictionViewModel);
+        createPredictionView = new CreatePredictionView(createPredictionViewModel, dashboardViewModel);
         mainWindow.add(createPredictionView, CreatePredictionViewModel.VIEW_NAME);
         return this;
     }
