@@ -1,5 +1,6 @@
 package interface_adapter.login;
 
+import data.FriendshipDataAccessObject;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.dashboard.DashboardViewModel;
 import interface_adapter.signup.SignupViewModel;
@@ -24,7 +25,6 @@ public class LoginPresenter implements LoginOutputBoundary {
         loginState.setLoginError(null);
         System.out.println("Credentials verified for: "
                 + loginOutputData.getUsername());
-
         loginViewModel.notifyStateChanged();
 
         viewManagerModel.setState(DashboardViewModel.VIEW_NAME);

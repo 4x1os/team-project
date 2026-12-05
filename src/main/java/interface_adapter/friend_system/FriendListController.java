@@ -4,19 +4,19 @@ import use_case.friend_list.FriendListInputBoundary;
 import use_case.friend_list.FriendListInputData;
 
 public class FriendListController {
-    private final FriendListInputBoundary inputBoundary; // for the sake oc clean architeucr
+    private final FriendListInputBoundary interactor; // for the sake oc clean architeucr
     private ViewManagerModel viewManagerModel;
 
     public FriendListController(
-            FriendListInputBoundary inputBoundary,
+            FriendListInputBoundary interactor,
             ViewManagerModel viewManagerModel) {
-        this.inputBoundary = inputBoundary;
+        this.interactor = interactor;
         this.viewManagerModel = viewManagerModel;
     }
 
     public void execute() {
         FriendListInputData inputData = new FriendListInputData(); // for clean archietecture, doesnt acc get caleld
-        inputBoundary.execute(inputData);
+        interactor.execute(inputData);
     }
 
     public void switchToRequestView() {

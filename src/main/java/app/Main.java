@@ -13,8 +13,6 @@ public class Main {
                 .addSignupView()
                 .addFriendListView()
                 .addFriendRequestView()
-                .addFriendListUseCase()
-                .addFriendRequestUseCases()
                 .addCreatePredictionView()
                 .addDashboardView()
                 .addLoginUseCase()

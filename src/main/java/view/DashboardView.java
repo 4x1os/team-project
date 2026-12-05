@@ -8,8 +8,12 @@ import interface_adapter.dashboard.DashboardController;
 import interface_adapter.dashboard.DashboardState;
 import interface_adapter.dashboard.DashboardViewModel;
 import interface_adapter.dashboard.DashboardViewModelListener;
+import interface_adapter.friend_system.FriendListController;
 import interface_adapter.friend_system.FriendListViewModel;
 import interface_adapter.login.LoginViewModel;
+import use_case.friend_list.FriendListInputBoundary;
+import use_case.friend_list.FriendListInputData;
+import use_case.friend_list.FriendListInteractor;
 
 import javax.swing.*;
 import java.awt.*;
@@ -53,6 +57,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         });
 
         goToFriendList.addActionListener(e -> {
+            friendListController.execute();
             this.viewManagerModel.setState(FriendListViewModel.VIEW_NAME);
             this.viewManagerModel.notifyViewChanged();
         });
