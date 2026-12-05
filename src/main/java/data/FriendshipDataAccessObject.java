@@ -34,13 +34,10 @@ public class FriendshipDataAccessObject implements
     private final Firestore database;
     private final UserDataAccessObject userdataDAO;
 
-    public FriendshipDataAccessObject(
-            String username,
-            Database base,
-            UserDataAccessObject data) {
-        this.currUser = username;
-        this.database = base.getDatabase();
-        this.userdataDAO = data;
+
+    public FriendshipDataAccessObject(Firestore database, UserDataAccessObject userDAO) {
+        this.database = database;
+        this.userdataDAO = userDAO;
     }
 
     public void setCurrUser(String u) {
@@ -57,10 +54,7 @@ public class FriendshipDataAccessObject implements
         ArrayList<String> pendingRequests = new ArrayList<>();
         ArrayList<String> incomingRequests = new ArrayList<>();
 
-        FriendDetails(String username) {
-            this.username = username;
-        }
-    }
+        public FriendDetails(String username) { this.username = username; }
 
     /**
      * Returns the user's friendship details (friend list, pending requests, incoming requests)
@@ -132,6 +126,11 @@ public class FriendshipDataAccessObject implements
         data.put("friendlist", new ArrayList<String>());
         data.put("pendingRequests", new ArrayList<String>());
         data.put("incomingRequests", new ArrayList<String>());
+        try {
+           database.collection(FRIENDSHIPS).document(name).create(data).get();
+        } catch (InterruptedException | ExecutionException e) {
+            throw new RuntimeException("Could not save user", e);
+        }
     }
 
     public ArrayList<User> getFriendList() {

@@ -33,6 +33,8 @@ public class SendFriendRequestInteractor implements SendFriendRequestInputBounda
             outputBoundary.prepareFailView("You cannot send a request to yourself");
         } else if (this.friendshipDAO.pendingRequestExists(recipient)) {
             outputBoundary.prepareFailView("You already have a pending request to this user");
+        } else if (this.friendshipDAO.incomingRequestExists(recipient)) {
+            outputBoundary.prepareFailView("You already have an incoming request from this user");
         } else {
             this.friendshipDAO.createRequest(recipient);
             String message = "Friend request successfully sent";

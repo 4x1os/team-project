@@ -100,11 +100,7 @@ public class AppBuilder {
         return this;
     }
     public void initFriendshipDAO(String name) {
-        friendshipDAO = new FriendshipDataAccessObject(
-                name,
-                database,
-                userDataAccessObject
-        );
+        friendshipDAO = new FriendshipDataAccessObject(database.getDatabase(), userDataAccessObject);
         addFriendListUseCase();
         addFriendRequestUseCases();
     }
@@ -130,11 +126,7 @@ public class AppBuilder {
     }
 
     public AppBuilder addSignupUseCase(){
-        FriendshipDataAccessObject signupFriendshipDAO = new FriendshipDataAccessObject(
-                null,
-                database,
-                userDataAccessObject
-        );
+        FriendshipDataAccessObject signupFriendshipDAO = new FriendshipDataAccessObject(database.getDatabase(), userDataAccessObject);
         final SignupOutputBoundary signupOutputBoundary =
                 new SignupPresenter(viewManagerModel, signupViewModel, loginViewModel);
         final SignupInputBoundary signupInteractor =
@@ -203,6 +195,7 @@ public class AppBuilder {
                         viewManagerModel
                 );
         friendsListView.setFriendListController(friendListController);
+        dashboardView.setFriendListController(friendListController);
         return this;
     }
 

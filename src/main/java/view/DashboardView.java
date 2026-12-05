@@ -33,6 +33,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     private final JButton refreshPredictions;
     private final JButton logout;
     private final JScrollPane scrollFrame = new JScrollPane(field);
+    private FriendListController friendListController;
 
     public DashboardView(DashboardViewModel dashboardViewModel, ViewManagerModel viewManagerModel){
         this.dashboardViewModel = dashboardViewModel;
@@ -124,4 +125,5 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     }
 
     public void setDashboardController(DashboardController controller) { this.controller = controller; }
+    public void setFriendListController(FriendListController controller) { this.friendListController = controller; }
 }
