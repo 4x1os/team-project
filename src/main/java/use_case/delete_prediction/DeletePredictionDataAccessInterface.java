@@ -6,5 +6,5 @@ public interface DeletePredictionDataAccessInterface {
 
     boolean existsByTitle(String title);
 
-    void delete(Prediction prediction);
+    boolean delete(String prediction);
 }

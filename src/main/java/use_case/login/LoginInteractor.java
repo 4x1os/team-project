@@ -34,7 +34,7 @@ public class LoginInteractor implements LoginInputBoundary {
             }
             else {
                 loginPresenter.prepareSuccessView(
-                        new LoginOutputData(username, user.getTBucks()));
+                        new LoginOutputData(username, user.getTBucks(), user.isAdmin()));
             }
         }
     }
