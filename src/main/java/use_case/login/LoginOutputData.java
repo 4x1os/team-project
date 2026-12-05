@@ -5,10 +5,11 @@ public class LoginOutputData {
     private final int tBucks;
     private final boolean isAdmin;
 
-    public LoginOutputData(String username, int tBucks) {
+    public LoginOutputData(String username, int tBucks, boolean isAdmin) {
         this.username = username;
         this.tBucks = tBucks;
-        this.isAdmin = isAdmin}
+        this.isAdmin = isAdmin;
+    }
 
     public String getUsername() {return username;}
     public int getTBucks() {return tBucks;}

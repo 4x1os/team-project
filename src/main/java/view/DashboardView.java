@@ -99,7 +99,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         final DashboardState currentState = dashboardViewModel.getState();
         greetings.setText("Hi, " + currentState.getUsername());
         tBucksLabel.setText("<html><b>tBucks:</b> <span style='font-weight: normal;'>"
-                + state.getTBucks() + "</span></html>");
+                + currentState.getTBucks() + "</span></html>");
         if (!Objects.equals(currentState.getFetchError(), "")) {
             JOptionPane.showMessageDialog(this, currentState.getFetchError());
             currentState.setFetchError("");
