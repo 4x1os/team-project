@@ -5,6 +5,10 @@ import java.util.Set;
 
 /**
  * A single choice within a Prediction, tracking which users voted for it.
+ * Each user can buy either a "yes" or "no" vote for a given option, but not both.
+ * Each user can buy multiple shares using Tbucks as collateral, adding their tbucks to the total pool of Tbucks for that option.
+ * eventually, we can create a volume mechanism showing number of trades made in each individual option, and the total number of trades made in the entire prediction.
+ * 
  */
 public class PredictionOption {
     private final String text;

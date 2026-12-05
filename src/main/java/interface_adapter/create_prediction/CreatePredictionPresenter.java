@@ -18,7 +18,7 @@ public class CreatePredictionPresenter implements CreatePredictionOutputBoundary
         System.out.println(outputData.getTitle());
         System.out.println(outputData.getDescription());
     }
-
+3
     @Override
     public void prepareFailView(String errorMessage){
         System.out.println("big fails");
