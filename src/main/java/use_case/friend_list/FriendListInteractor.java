@@ -1,14 +1,14 @@
 package use_case.friend_list;
-import data.FileUserFriendshipsDataAccessObject;
+import data.FriendshipDataAccessObject;
 import entity.User;
 import java.util.ArrayList;
 
 public class FriendListInteractor implements FriendListInputBoundary {
-    private final FileUserFriendshipsDataAccessObject userfriendDAO;
+    private final FriendshipDataAccessObject userfriendDAO;
     private final FriendListOutputBoundary outputBoundary;
 
     public FriendListInteractor(
-            FileUserFriendshipsDataAccessObject userfriendDAO,
+            FriendshipDataAccessObject userfriendDAO,
             FriendListOutputBoundary outputBoundary) {
         this.userfriendDAO = userfriendDAO;
         this.outputBoundary = outputBoundary;

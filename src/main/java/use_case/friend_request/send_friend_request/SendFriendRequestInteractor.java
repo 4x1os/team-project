@@ -1,17 +1,17 @@
 package use_case.friend_request.send_friend_request;
 import app.CurrentUser;
-import data.FileUserFriendshipsDataAccessObject;
+import data.FriendshipDataAccessObject;
 import data.UserDataAccessObject;
 import use_case.friend_request.FriendRequestOutputBoundary;
 import use_case.friend_request.FriendRequestOutputData;
 
 public class SendFriendRequestInteractor implements SendFriendRequestInputBoundary{
-    private FileUserFriendshipsDataAccessObject friendshipDAO;
+    private FriendshipDataAccessObject friendshipDAO;
     private UserDataAccessObject userDataAccessObject;
     private FriendRequestOutputBoundary outputBoundary;
 
     public SendFriendRequestInteractor(
-            FileUserFriendshipsDataAccessObject friendshipDAO,
+            FriendshipDataAccessObject friendshipDAO,
             UserDataAccessObject userDataAccessObject,
             FriendRequestOutputBoundary outputBoundary) {
         this.friendshipDAO = friendshipDAO;

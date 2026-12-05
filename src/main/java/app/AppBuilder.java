@@ -4,7 +4,7 @@ import javax.swing.*;
 import java.awt.CardLayout;
 
 import data.CurrentUserDataAccess;
-import data.FileUserFriendshipsDataAccessObject;
+import data.FriendshipDataAccessObject;
 import interface_adapter.friend_system.*;
 import use_case.friend_list.FriendListInputBoundary;
 import use_case.friend_list.FriendListInteractor;
@@ -25,9 +25,7 @@ import view.*;
 import data.Database;
 import data.PredictionDataAccessObject;
 import data.UserDataAccessObject;
-import entity.Prediction;
 import entity.PredictionFactory;
-import entity.User;
 import entity.UserFactory;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.create_prediction.CreatePredictionController;
@@ -41,12 +39,9 @@ import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
 import interface_adapter.signup.SignupPresenter;
 import interface_adapter.signup.SignupViewModel;
-import use_case.create_prediction.CreatePredictionDataAccessInterface;
 import use_case.create_prediction.CreatePredictionInputBoundary;
 import use_case.create_prediction.CreatePredictionInteractor;
 import use_case.create_prediction.CreatePredictionOutputBoundary;
-import use_case.delete_prediction.DeletePredictionInputBoundary;
-import use_case.delete_prediction.DeletePredictionOutputBoundary;
 import use_case.fetch_predictions.FetchPredictionsInputBoundary;
 import use_case.fetch_predictions.FetchPredictionsInteractor;
 import use_case.fetch_predictions.FetchPredictionsOutputBoundary;
@@ -54,10 +49,8 @@ import use_case.login.LoginInputBoundary;
 import use_case.login.LoginInteractor;
 import use_case.login.LoginOutputBoundary;
 import use_case.signup.*;
-import view.*;
 import interface_adapter.signup.SignupController;
 
-import java.awt.*;
 import java.io.IOException;
 
 public class AppBuilder {
@@ -77,6 +70,7 @@ public class AppBuilder {
 
     private PredictionDataAccessObject predictionDataAccessObject = new PredictionDataAccessObject(database.getDatabase());
     private UserDataAccessObject userDataAccessObject = new UserDataAccessObject(database.getDatabase());
+    private FriendshipDataAccessObject friendshipDataAccessObject;
     private CurrentUserDataAccess currentUser = new CurrentUserDataAccess();
 
     private CreatePredictionView createPredictionView;
@@ -92,20 +86,18 @@ public class AppBuilder {
     private FriendListViewModel friendListViewModel;
     private FriendRequestView friendRequestView;
     private FriendRequestViewModel friendRequestViewModel;
-    private FileUserFriendshipsDataAccessObject friendshipDAO;
+    private FriendshipDataAccessObject friendshipDAO;
 
 
-    public AppBuilder() throws IOException {
-        mainWindow.setLayout(mainLayout);
-        friendshipDAO = new FileUserFriendshipsDataAccessObject(
-                "",
-                "user_friendships_database.json",
-                userDataAccessObject
-        );
-    }
+    public AppBuilder() throws IOException { mainWindow.setLayout(mainLayout); }
 
     public AppBuilder addDashboardView(){
         dashboardViewModel = new DashboardViewModel();
+        FriendshipDataAccessObject friendsDAO = new FriendshipDataAccessObject(
+                currentUser.getUsername(),
+                database,
+                userDataAccessObject
+        );
         dashboardView = new DashboardView(dashboardViewModel, viewManagerModel);
         mainWindow.add(dashboardView, DashboardViewModel.VIEW_NAME);
 

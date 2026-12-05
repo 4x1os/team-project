@@ -1,18 +1,18 @@
 package use_case.friend_request.reject_friend_request;
 
 import app.CurrentUser;
-import data.FileUserFriendshipsDataAccessObject;
+import data.FriendshipDataAccessObject;
 import data.UserDataAccessObject;
 import use_case.friend_request.FriendRequestOutputBoundary;
 import use_case.friend_request.FriendRequestOutputData;
 
 public class RejectFriendRequestInteractor implements RejectFriendRequestInputBoundary {
-    private final FileUserFriendshipsDataAccessObject friendshipDAO;
+    private final FriendshipDataAccessObject friendshipDAO;
     private final UserDataAccessObject userDataAccessObject;
     private FriendRequestOutputBoundary outputBoundary;
 
     public RejectFriendRequestInteractor(
-            FileUserFriendshipsDataAccessObject friendshipDAO,
+            FriendshipDataAccessObject friendshipDAO,
             UserDataAccessObject userDataAccessObject,
             FriendRequestOutputBoundary outputBoundary) {
         this.friendshipDAO = friendshipDAO;

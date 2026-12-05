@@ -1,21 +1,19 @@
 package use_case.login;
 
 import data.CurrentUserDataAccess;
-import data.FileUserFriendshipsDataAccessObject;
+import data.FriendshipDataAccessObject;
 
 public class LoginInteractor implements LoginInputBoundary {
     private final LoginUserDataInterface userDataAccessObject;
     private final LoginOutputBoundary loginPresenter;
     private final CurrentUserDataAccess currentUserDataAccess;
-    private final FileUserFriendshipsDataAccessObject friendsDAO;
 
     public LoginInteractor(LoginUserDataInterface userDataAccessObject,
                            LoginOutputBoundary loginPresenter,
-                           CurrentUserDataAccess currentUserDataAccess, FileUserFriendshipsDataAccessObject friendsDAO) {
+                           CurrentUserDataAccess currentUserDataAccess, FriendshipDataAccessObject friendsDAO) {
         this.userDataAccessObject = userDataAccessObject;
         this.loginPresenter = loginPresenter;
         this.currentUserDataAccess = currentUserDataAccess;
-        this.friendsDAO = friendsDAO;
     }
 
     @Override
@@ -39,7 +37,6 @@ public class LoginInteractor implements LoginInputBoundary {
         }
         else { //TEMP HOLDER
             currentUserDataAccess.setUsername(username);
-            friendsDAO.setCurrUser(username);
             loginPresenter.prepareSuccessView(new LoginOutputData(username));
         }
     }

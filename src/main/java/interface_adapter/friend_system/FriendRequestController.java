@@ -1,6 +1,5 @@
 package interface_adapter.friend_system;
 import app.CurrentUser;
-import data.FileUserFriendshipsDataAccessObject;
 import interface_adapter.ViewManagerModel;
 import use_case.friend_request.accept_friend_request.AcceptFriendRequestInputBoundary;
 import use_case.friend_request.accept_friend_request.AcceptFriendRequestInputData;
