@@ -15,8 +15,9 @@ public class FriendListViewModel {
     public ArrayList<User> getFriends() { return friends; }
 
     public void setFriends(ArrayList<User> friends) {
+        ArrayList<User> oldList = this.friends;
         this.friends = new ArrayList<>(friends);
-        firePropertyChanged();
+        support.firePropertyChange("friends", oldList, this.friends);
     }
 
     public void addFriend(User u) {

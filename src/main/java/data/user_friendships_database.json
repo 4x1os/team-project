@@ -1,56 +1,42 @@
 {
-  "frienshipmapping":[
+  "frienshipmapping": [
     {
-      "user": "Aang",
+      "user": "BIGBINGUS",
       "friends": [
-        "Katara"
+        "SMALLBINGUS"
       ],
       "requests": {
         "pending": [
-          "Sokka"
+          "MEDIUMBINGUS"
         ],
         "incoming": [
-          "Toph"
         ]
       }
     },
     {
-      "user": "Katara",
+      "user": "SMALLBINGUS",
       "friends": [
-        "Aang"
+        "BIGBINGUS"
       ],
       "requests": {
         "pending": [
-          "Toph"
+
         ],
         "incoming": [
-          "Sokka"
+          "MEDIUMBINGUS"
         ]
       }
-    },    {
-      "user": "Toph",
+    },
+    {
+      "user": "MEDIUMBINGUS",
       "friends": [
-        "Sokka"
       ],
       "requests": {
         "pending": [
-          "Aang"
+          "SMALLBINGUS"
         ],
         "incoming": [
-          "Katara"
-        ]
-      }
-    },    {
-      "user": "Sokka",
-      "friends": [
-        "Toph"
-      ],
-      "requests": {
-        "pending": [
-          "Aang"
-        ],
-        "incoming": [
-          "Katara"
+          "BIGBINGUS"
         ]
       }
     }

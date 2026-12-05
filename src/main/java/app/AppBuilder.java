@@ -184,14 +184,12 @@ public class AppBuilder {
                         viewManagerModel
                 );
         friendsListView.setFriendListController(friendListController);
-        mainWindow.add(friendsListView, FriendListViewModel.VIEW_NAME);
         return this;
     }
 
     public AppBuilder addFriendRequestView() {
         friendRequestViewModel = new FriendRequestViewModel();
         friendRequestView = new FriendRequestView(friendRequestViewModel);
-        mainWindow.add(friendRequestView, FriendRequestViewModel.VIEW_NAME);
         return this;
     }
 

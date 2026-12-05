@@ -22,12 +22,12 @@ public class FriendListView extends JPanel {
     private final ArrayList<String> suggestedFriendNames = new ArrayList<>();
 
     public FriendListView(FriendListViewModel friendlistvm) {
-        refreshFriends();
         friendlistvm.addPropertyChangeListener(evt -> {
             if ("friends".equals(evt.getPropertyName())) {
                 updateFriendList(friendlistvm.getFriends());
             }
         });
+        refreshFriends();
         setLayout(new BorderLayout(10,10));
         // initialise parts of the view
         // search
