@@ -19,6 +19,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
 
     private final DashboardViewModel dashboardViewModel;
     private final JPanel board = new JPanel();
+    private final JLabel greetings = new JLabel();
     private final JPanel field = new JPanel();
     private DashboardController controller = null;
     private DeletePredictionController deleteController = null;
@@ -56,11 +57,24 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         field.setMaximumSize(new Dimension(500,10000));
         scrollFrame.setPreferredSize(new Dimension(500,1000));
 
-        board.add(title);
-        board.add(addPrediction);
-        board.add(refreshPredictions);
-        board.add(logout);
+        //board.add(title);
+        //board.add(addPrediction);
+        //board.add(refreshPredictions);
+        //board.add(logout);
 
+
+        board.setLayout(new BorderLayout());
+
+        // Put's all of interative buttons on one side
+        JPanel buttonsPanel = new JPanel();
+        buttonsPanel.add(title);
+        buttonsPanel.add(addPrediction);
+        buttonsPanel.add(refreshPredictions);
+        buttonsPanel.add(logout);
+
+        greetings.setBorder(BorderFactory.createEmptyBorder(0, 15, 0, 10));
+        board.add(greetings, BorderLayout.WEST);
+        board.add(buttonsPanel, BorderLayout.EAST);
 
         this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
@@ -72,7 +86,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     @Override
     public void stateChanged(){
         final DashboardState currentState = dashboardViewModel.getState();
-
+        greetings.setText("Hi, " + currentState.getUsername());
         if (!Objects.equals(currentState.getFetchError(), "")) {
             JOptionPane.showMessageDialog(this, currentState.getFetchError());
             currentState.setFetchError("");
