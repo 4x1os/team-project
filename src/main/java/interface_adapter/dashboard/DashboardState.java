@@ -7,10 +7,15 @@ import java.util.List;
 
 public class DashboardState {
     private String username = "";
+    private boolean isAdmin = false;
 
     public String getUsername() { return username; }
 
     public void setUsername(String username) { this.username = username; }
+
+    public boolean getIsAdmin() { return isAdmin; }
+
+    public void setIsAdmin(boolean isAdmin) { this.isAdmin = isAdmin; }
 
     private List<Prediction> list = new ArrayList<Prediction>();
 

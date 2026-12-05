@@ -116,7 +116,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
             optionsPanel.add(option2);
             optionsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-            if (Objects.equals(p.getAuthor(), state.getUsername())) {
+            if (Objects.equals(p.getAuthor(), state.getUsername()) || state.getIsAdmin()) {
                 JButton delete = new JButton("Delete");
                 delete.setBackground(Color.red);
                 delete.addActionListener(e -> {
