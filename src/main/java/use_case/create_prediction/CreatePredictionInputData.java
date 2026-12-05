@@ -10,11 +10,13 @@ public class CreatePredictionInputData {
     private final String title;
     private final String description;
     private final List<String> predictionOptions;
+    private final String author;
 
-    public CreatePredictionInputData(String title, String description, List<String> predictionOptions) {
+    public CreatePredictionInputData(String title, String description, List<String> predictionOptions, String author) {
         this.title = title;
         this.description = description;
         this.predictionOptions = predictionOptions;
+        this.author = author;
     }
 
     public String getTitle() {
@@ -28,4 +30,6 @@ public class CreatePredictionInputData {
     public List<String> getPredictionOptions() {
         return predictionOptions;
     }
+
+    public String getAuthor() { return author; }
 }

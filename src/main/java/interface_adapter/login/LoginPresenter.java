@@ -31,6 +31,7 @@ public class LoginPresenter implements LoginOutputBoundary {
         loginViewModel.notifyStateChanged();
 
         dashboardViewModel.getState().setUsername(loginOutputData.getUsername());
+        dashboardViewModel.getState().setIsAdmin(loginOutputData.getIsAdmin());
         dashboardViewModel.notifyStateChanged();
 
         viewManagerModel.setState(DashboardViewModel.VIEW_NAME);

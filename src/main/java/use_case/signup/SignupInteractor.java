@@ -61,7 +61,7 @@ public class SignupInteractor implements SignupInputBoundary{
 
         else {
     // ALL VALIDATIONS SATISFIED
-            final User user = userFactory.createUser(username, password, email);
+            final User user = userFactory.createUser(username, password, email, false);
 
             // Saves data to Data Storage, sends to Output, and Success Presenter
             userDataAccessObject.save(user);

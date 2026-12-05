@@ -58,7 +58,7 @@ public class PredictionDataAccessObject implements CreatePredictionDataAccessInt
         data.put("option2title",option2.getText());
         data.put("option1users",new ArrayList<String>().addAll(option1.getVoterIds()));
         data.put("option2users",new ArrayList<String>().addAll(option2.getVoterIds()));
-
+        data.put("author", prediction.getAuthor());
         try {
             database.collection(PREDICTIONS).document(prediction.getTitle()).create(data).get();
         } catch (InterruptedException | ExecutionException e) {
@@ -94,9 +94,10 @@ public class PredictionDataAccessObject implements CreatePredictionDataAccessInt
                 List<PredictionOption> optionsList = new ArrayList<>();
                 optionsList.add(option1);
                 optionsList.add(option2);
+
                 result.add(new Prediction(doc.getString("title"),
                         doc.getString("description"),
-                        optionsList));
+                        optionsList, doc.getString("author")));
 
             }
 
@@ -108,7 +109,18 @@ public class PredictionDataAccessObject implements CreatePredictionDataAccessInt
         return result;
     }
 
-    public void delete(Prediction prediction){
+    public boolean delete(String prediction){
+        try {
+            database.collection("predictions").document(prediction).delete();
+        } catch (Exception e){
+            throw new RuntimeException("Error deleting prediction: ", e);
+        }
+        if (existsByTitle(prediction)){
+            return false;
+        } else {
+            return true;
+        }
+
 
     }
 

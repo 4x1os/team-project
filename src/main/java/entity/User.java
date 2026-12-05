@@ -5,13 +5,13 @@ public class User {
     private final String username;
     private final String password;
     private final String email;
+    private boolean admin;
 
-    private boolean admin = false;
     private int tBucks = 500;
     private int totalPredictions = 0;
     private int successfulPredictions = 0;
 
-    public User(String username, String password, String email) {
+    public User(String username, String password, String email, boolean admin) {
         if (username == null || username.isEmpty()){
             throw new IllegalArgumentException("Username cannot be null or empty");
         }
@@ -25,10 +25,12 @@ public class User {
         this.username = username;
         this.password = password;
         this.email = email;
+        this.admin = admin;
     }
 
     public String getUsername() {return username;}
     public String getPassword() {return password;}
     public String getEmail() {return email;}
     public boolean isAdmin() {return admin;}
+
 }

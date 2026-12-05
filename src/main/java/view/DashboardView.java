@@ -4,17 +4,16 @@ import entity.Prediction;
 import entity.PredictionOption;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.create_prediction.CreatePredictionViewModel;
-import interface_adapter.dashboard.DashboardController;
-import interface_adapter.dashboard.DashboardState;
-import interface_adapter.dashboard.DashboardViewModel;
-import interface_adapter.dashboard.DashboardViewModelListener;
+import interface_adapter.dashboard.*;
 import interface_adapter.login.LoginViewModel;
+import interface_adapter.signup.SignupState;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
+import java.util.Objects;
 
 public class DashboardView extends JPanel implements ActionListener, DashboardViewModelListener {
 
@@ -23,6 +22,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     private final JLabel greetings = new JLabel();
     private final JPanel field = new JPanel();
     private DashboardController controller = null;
+    private DeletePredictionController deleteController = null;
     private final JButton addPrediction;
     private final JButton refreshPredictions;
     private final JButton logout;
@@ -32,7 +32,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         this.dashboardViewModel = dashboardViewModel;
         this.dashboardViewModel.addListener(this);
 
-        final JLabel title = new JLabel("Dashboard");
+        final JLabel title = new JLabel(DashboardViewModel.DASHBOARD_TITLE);
 
         addPrediction = new JButton("Create prediction");
 
@@ -57,6 +57,12 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         field.setMaximumSize(new Dimension(500,10000));
         scrollFrame.setPreferredSize(new Dimension(500,1000));
 
+        //board.add(title);
+        //board.add(addPrediction);
+        //board.add(refreshPredictions);
+        //board.add(logout);
+
+
         board.setLayout(new BorderLayout());
 
         // Put's all of interative buttons on one side
@@ -79,9 +85,14 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
 
     @Override
     public void stateChanged(){
-        final DashboardState state = dashboardViewModel.getState();
-        greetings.setText("Hi, " + state.getUsername());
-        setFields(state);
+        final DashboardState currentState = dashboardViewModel.getState();
+        greetings.setText("Hi, " + currentState.getUsername());
+        if (!Objects.equals(currentState.getFetchError(), "")) {
+            JOptionPane.showMessageDialog(this, currentState.getFetchError());
+            currentState.setFetchError("");
+        }
+
+        setFields(dashboardViewModel.getState());
     }
 
     private void setFields(DashboardState state){
@@ -104,6 +115,17 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
             optionsPanel.add(option1);
             optionsPanel.add(option2);
             optionsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            if (Objects.equals(p.getAuthor(), state.getUsername()) || state.getIsAdmin()) {
+                JButton delete = new JButton("Delete");
+                delete.setBackground(Color.red);
+                delete.addActionListener(e -> {
+                    deleteController.execute(p.getTitle());
+                    controller.execute();
+                });
+
+                optionsPanel.add(delete);
+            }
             prediction.add(optionsPanel);
             prediction.setAlignmentX(Component.LEFT_ALIGNMENT);
             prediction.setBorder(BorderFactory.createLineBorder(Color.black));
@@ -119,4 +141,6 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     }
 
     public void setDashboardController(DashboardController controller) { this.controller = controller; }
+
+    public void setDeleteController(DeletePredictionController controller) { this.deleteController = controller; }
 }
