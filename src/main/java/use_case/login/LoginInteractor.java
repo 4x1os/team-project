@@ -1,4 +1,5 @@
 package use_case.login;
+import entity.User;
 
 public class LoginInteractor implements LoginInputBoundary {
     private final LoginUserDataInterface userDataAccessObject;
@@ -25,12 +26,16 @@ public class LoginInteractor implements LoginInputBoundary {
         else if (!userDataAccessObject.usernameExists(username)) {
             loginPresenter.prepareFailView("Account does not exist");
         }
-        else if (!userDataAccessObject.getUser(username)
-                .getPassword().equals(password)) {
-            loginPresenter.prepareFailView("Incorrect password");
-        }
-        else { //TEMP HOLDER
-            loginPresenter.prepareSuccessView(new LoginOutputData(username));
+        else {
+            final User user = userDataAccessObject.getUser(username);
+
+            if (!user.getPassword().equals(password)) {
+                loginPresenter.prepareFailView("Incorrect password");
+            }
+            else {
+                loginPresenter.prepareSuccessView(
+                        new LoginOutputData(username, user.getTBucks()));
+            }
         }
     }
 

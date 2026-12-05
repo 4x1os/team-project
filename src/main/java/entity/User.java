@@ -31,4 +31,6 @@ public class User {
     public String getPassword() {return password;}
     public String getEmail() {return email;}
     public boolean isAdmin() {return admin;}
+    public int getTBucks() {return tBucks;}
+    public void setTBucks(int tBucks) {this.tBucks = tBucks;}
 }

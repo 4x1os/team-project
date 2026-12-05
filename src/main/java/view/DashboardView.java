@@ -21,6 +21,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     private final DashboardViewModel dashboardViewModel;
     private final JPanel board = new JPanel();
     private final JLabel greetings = new JLabel();
+    private final JLabel tBucksLabel = new JLabel("tBucks: ");
     private final JPanel field = new JPanel();
     private DashboardController controller = null;
     private final JButton addPrediction;
@@ -59,15 +60,25 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
 
         board.setLayout(new BorderLayout());
 
-        // Put's all of interative buttons on one side
+        // Put's all of interative buttons together
         JPanel buttonsPanel = new JPanel();
         buttonsPanel.add(title);
         buttonsPanel.add(addPrediction);
         buttonsPanel.add(refreshPredictions);
         buttonsPanel.add(logout);
 
-        greetings.setBorder(BorderFactory.createEmptyBorder(0, 15, 0, 10));
-        board.add(greetings, BorderLayout.WEST);
+        //Put all profile information together
+        JPanel profilePanel = new JPanel();
+        profilePanel.setLayout(new BoxLayout(profilePanel, BoxLayout.Y_AXIS));
+        profilePanel.setBorder(BorderFactory.createEmptyBorder(5, 15, 5, 10));
+
+        greetings.setAlignmentX(Component.LEFT_ALIGNMENT);
+        tBucksLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        profilePanel.add(greetings);
+        profilePanel.add(tBucksLabel);
+
+        board.add(profilePanel, BorderLayout.WEST);
         board.add(buttonsPanel, BorderLayout.EAST);
 
         this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
@@ -81,6 +92,8 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     public void stateChanged(){
         final DashboardState state = dashboardViewModel.getState();
         greetings.setText("Hi, " + state.getUsername());
+        tBucksLabel.setText("<html><b>tBucks:</b> <span style='font-weight: normal;'>"
+                + state.getTBucks() + "</span></html>");
         setFields(state);
     }
 

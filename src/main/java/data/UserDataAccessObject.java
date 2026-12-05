@@ -82,9 +82,12 @@ public class UserDataAccessObject implements SignupUserDataInterface, LoginUserD
             if (!doc.exists()) {
                 return null;
             }
-            return new User(doc.getString("username"),
+            User user = new User(doc.getString("username"),
                     doc.getString("password"),
                     doc.getString("email"));
+
+            user.setTBucks(doc.getLong("tBucks").intValue());
+            return user;
         } catch (InterruptedException | ExecutionException e) {
             throw new RuntimeException("Firestore lookup failed", e);
         }
