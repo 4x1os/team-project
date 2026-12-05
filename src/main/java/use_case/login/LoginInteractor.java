@@ -30,7 +30,8 @@ public class LoginInteractor implements LoginInputBoundary {
             loginPresenter.prepareFailView("Incorrect password");
         }
         else { //TEMP HOLDER
-            loginPresenter.prepareSuccessView(new LoginOutputData(username));
+            loginPresenter.prepareSuccessView(new LoginOutputData(username,
+                    userDataAccessObject.getUser(username).isAdmin()));
         }
     }
 
