@@ -2,6 +2,7 @@ package view;
 import entity.User;
 import interface_adapter.friend_system.FriendRequestController;
 import interface_adapter.friend_system.FriendRequestViewModel;
+import interface_adapter.friend_system.SearchAllUsersController;
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
@@ -10,6 +11,7 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
+import java.util.concurrent.ExecutionException;
 
 public class FriendRequestView extends JPanel {
     private final FriendRequestViewModel viewModel;
@@ -18,8 +20,9 @@ public class FriendRequestView extends JPanel {
     private final DefaultListModel<User> incomingRequestModel;
     private final JList<User> pendingRequestList;
     private final JList<User> incomingRequestList;
-    private final ArrayList<User> allUsers = new ArrayList<>();
+    private final ArrayList<String> allUsers = new ArrayList<>();
     private JTextField searchUser;
+    private SearchAllUsersController searchAllUsersController;
 
     public FriendRequestView(FriendRequestViewModel viewModel) {
         viewModel.addPropertyChangeListener(evt -> {
@@ -52,12 +55,14 @@ public class FriendRequestView extends JPanel {
 
         JPanel searchPanel = new JPanel(new BorderLayout(5, 5));
         JButton searchButton = new JButton("Search for user");
-        JTextField searchUser = createSearchField(suggestedUsers);
+        searchUser = createSearchField(allUsers);
         searchButton.addActionListener(e -> {
-            controller.searchExecute();
+            String username = searchUser.getText().trim();
+            if (!username.isEmpty()) { }
         });
-        searchPanel.add(searchButton);
-        searchPanel.add(searchUser);
+        searchPanel.add(searchButton, BorderLayout.EAST);
+        searchPanel.add(searchUser, BorderLayout.CENTER);
+
         JPanel toppanel = new JPanel();
         toppanel.add(friendlistpage);
         toppanel.add(searchPanel);
@@ -128,12 +133,13 @@ public class FriendRequestView extends JPanel {
         }
     }
 
-    private void updateUserList(ArrayList<User> users) {
+    private void updateUserList(ArrayList<String> users) {
         allUsers.clear();
         allUsers.addAll(users);
+        System.out.println("usernames fetched: " + allUsers);
     }
 
-    public static JTextField createSearchField(ArrayList<String> allUsers) {
+    public static JTextField createSearchField(ArrayList<String> users) {
         JTextField searchField = new JTextField(20);
         JPopupMenu drop = new JPopupMenu();
         drop.setFocusable(false);
@@ -167,7 +173,7 @@ public class FriendRequestView extends JPanel {
         // updates text field whenever user input changes
         searchField.getDocument().addDocumentListener(
                 new DocumentListener() {
-                    private void updateSuggesinns() {
+                    private void updateSuggestions() {
                         String input = searchField.getText()
                                 .trim();
                         listModel.clear();
@@ -175,9 +181,9 @@ public class FriendRequestView extends JPanel {
                             drop.setVisible(false);
                             return;
                         }
-                        for (String name : allUsers) {
-                            if (name.contains(input)) {
-                                listModel.addElement(name);
+                        for (String user : new ArrayList<>(users)) {
+                            if (user.contains(input)) {
+                                listModel.addElement(user);
                             }
                         }
                         if (listModel.isEmpty()) {
@@ -201,18 +207,23 @@ public class FriendRequestView extends JPanel {
 
                     @Override
                     public void insertUpdate(DocumentEvent e) {
-                        updateSuggesinns();
+                        updateSuggestions();
                     }
                     @Override
                     public void removeUpdate(DocumentEvent e) {
-                        updateSuggesinns();
+                        updateSuggestions();
                     }
                     @Override
                     public void changedUpdate(DocumentEvent e) {
-                        updateSuggesinns();
+                        updateSuggestions();
                     }
                 }
         );
         return searchField;
+    }
+
+    public void setSearchAllUsersController(SearchAllUsersController controller) {
+        this.searchAllUsersController = controller;
+        this.searchAllUsersController.execute();
     }
 }

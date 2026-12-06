@@ -15,13 +15,10 @@ public class SearchAllUsersInteractor implements SearchAllUsersInputBoundary {
         this.outputBoundary = outputBoundary;
     }
 
-    public void execute(SearchAllUsersInputData input) throws ExecutionException, InterruptedException {
+    public void execute(SearchAllUsersInputData input) {
+        System.out.println("interactor called");
         ArrayList<String> usernames = this.userDAO.getAllUsernames();
         SearchAllUsersOutputData outputData = new SearchAllUsersOutputData(usernames);
-        if (outputData != null) {
-            this.outputBoundary.prepareSuccessView(outputData);
-        } else {
-            this.outputBoundary.prepareFailView("Could not create list");
-        }
+        this.outputBoundary.prepareSuccessView(outputData);
     }
 }

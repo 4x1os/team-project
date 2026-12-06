@@ -57,6 +57,7 @@ import use_case.signup.*;
 import interface_adapter.signup.SignupController;
 
 import java.io.IOException;
+import java.util.concurrent.ExecutionException;
 
 public class AppBuilder {
 
@@ -224,16 +225,6 @@ public class AppBuilder {
                         friendRequestViewModel,
                         viewManagerModel
                 );
-        final SearchAllUsersOutputBoundary searchAllUsersOutputBoundary =
-                new SearchAllUsersPresenter(
-                        friendRequestViewModel,
-                        viewManagerModel
-                );
-        final SearchAllUsersInputBoundary searchAllInteractor =
-                new SearchAllUsersInteractor(
-                    friendshipDAO.getUserdataDAO(),
-                    searchAllUsersOutputBoundary
-                );
         final AcceptFriendRequestInputBoundary acceptInteractor =
                 new AcceptFriendRequestInteractor(
                         friendshipDAO,
@@ -260,7 +251,6 @@ public class AppBuilder {
                 );
         FriendRequestController friendRequestController =
                 new FriendRequestController(
-                        searchAllInteractor,
                         acceptInteractor,
                         cancelInteractor,
                         rejectInteractor,
@@ -269,6 +259,20 @@ public class AppBuilder {
                         viewManagerModel
                 );
         friendRequestView.setController(friendRequestController);
+        return this;
+    }
+
+    public AppBuilder addSearchAllUsersView() {
+        final SearchAllUsersOutputBoundary searchAllUsersOutputPresenter =
+                new SearchAllUsersPresenter(friendRequestViewModel);
+        final SearchAllUsersInputBoundary searchAllUsersInteractor =
+                new SearchAllUsersInteractor(
+                        userDataAccessObject,
+                        searchAllUsersOutputPresenter
+                );
+        final SearchAllUsersController searchAllUsersController =
+                new SearchAllUsersController(searchAllUsersInteractor);
+        friendRequestView.setSearchAllUsersController(searchAllUsersController);
         return this;
     }
 

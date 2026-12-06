@@ -22,13 +22,12 @@ public class FriendRequestPresenter implements FriendRequestOutputBoundary
         friendRequestViewModel.setMessage(outputData.getMessage());
         friendRequestViewModel.setIncomingRequests(outputData.getIncomingRequests());
         friendRequestViewModel.setPendingRequests(outputData.getPendingRequests());
-        friendRequestViewModel.firePropertyChanged();
     }
 
     @Override
     public void prepareFailView(String error) {
         friendRequestViewModel.setMessage(error);
-        friendRequestViewModel.firePropertyChanged();
+//        friendRequestViewModel.firePropertyChanged();
     }
 
     @Override

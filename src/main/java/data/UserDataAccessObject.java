@@ -118,7 +118,8 @@ public class UserDataAccessObject implements
         return email.trim().toLowerCase();
     }
 
-    public ArrayList<String> getAllUsernames() throws InterruptedException, ExecutionException {
+    public ArrayList<String> getAllUsernames() {
+        try{
         ArrayList<String> retlist = new ArrayList<>();
 
         ApiFuture<QuerySnapshot> usernameQuery = database.collection("users").get();
@@ -130,5 +131,12 @@ public class UserDataAccessObject implements
             }
         }
         return retlist;
+
+        } catch (ExecutionException e) {
+            throw new RuntimeException("Failed to get usernames", e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Interrupted", e);
+        }
     }
 }

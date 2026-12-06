@@ -17,20 +17,40 @@ public class FriendRequestViewModel {
     public String getMessage() {
         return message;
     }
-    public void setMessage(String message) { this.message = message; }
-
-    public void firePropertyChanged() {
-        support.firePropertyChange("message", null, message);
+    public void setMessage(String message) {
+        String old = this.message;
+        this.message = message;
+        firePropertyChanged("message", old, message);
     }
 
     public ArrayList<User> getIncomingRequests() { return new ArrayList<>(this.incomingRequests); };
-    public void setIncomingRequests(ArrayList<User> incomingRequests) { this.incomingRequests = incomingRequests; }
+    public void setIncomingRequests(ArrayList<User> incomingRequests) {
+        ArrayList<User> old = this.incomingRequests;
+        this.incomingRequests = incomingRequests;
+        firePropertyChanged("incomingRequests", old, incomingRequests);
+    }
+
     public ArrayList<User> getPendingRequests() { return new ArrayList<>(this.pendingRequests); }
-    public void setPendingRequests(ArrayList<User> pendingRequests) { this.pendingRequests = pendingRequests; }
-    public void setAllUsers(ArrayList<String> allUsers) { this.allUsers = allUsers; }
+    public void setPendingRequests(ArrayList<User> pendingRequests) {
+        ArrayList<User> old = this.pendingRequests;
+        this.pendingRequests = pendingRequests;
+        firePropertyChanged("pendingRequests", old, pendingRequests);
+    }
+
     public ArrayList<String> getAllUsers() { return new ArrayList<>(this.allUsers); }
+    public void setAllUsers(ArrayList<String> allUsers) {
+        ArrayList<String> old = this.allUsers;
+        this.allUsers = allUsers;
+        firePropertyChanged("allUsers", old, allUsers);
+    }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
         support.addPropertyChangeListener(listener);
+    }
+    public void firePropertyChanged(
+            String propertyName,
+            Object oldValue,
+            Object newValue) {
+        support.firePropertyChange(propertyName, oldValue, newValue);
     }
 }

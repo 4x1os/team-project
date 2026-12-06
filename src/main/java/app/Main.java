@@ -19,6 +19,7 @@ public class Main {
                 .addSignupUseCase()
                 .addCreatePredictionUseCase()
                 .addFetchPredictionsUseCase()
+                .addSearchAllUsersView()
                 .startup();
         application.setLocationRelativeTo(null);
         application.setVisible(true);

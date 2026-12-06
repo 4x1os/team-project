@@ -13,7 +13,6 @@ import use_case.friend_request.send_friend_request.SendFriendRequestInputBoundar
 import use_case.friend_request.send_friend_request.SendFriendRequestInputData;
 
 public class FriendRequestController {
-    private final SearchAllUsersInputBoundary searchAllInputBoundary;
     private final AcceptFriendRequestInputBoundary acceptInputBoundary;
     private final CancelFriendRequestInputBoundary cancelInputBoundary;
     private final RejectFriendRequestInputBoundary rejectInputBoundary;
@@ -22,25 +21,17 @@ public class FriendRequestController {
     private final ViewManagerModel viewManagerModel;
 
     public FriendRequestController(
-            SearchAllUsersInputBoundary searchAllInputBoundary,
             AcceptFriendRequestInputBoundary acceptInputBoundary,
             CancelFriendRequestInputBoundary cancelInputBoundary,
             RejectFriendRequestInputBoundary rejectInputBoundary,
             SendFriendRequestInputBoundary sendInputBoundary,
             CurrentUser currentUser, ViewManagerModel viewManagerModel) {
-        this.searchAllInputBoundary = searchAllInputBoundary;
         this.acceptInputBoundary = acceptInputBoundary;
         this.cancelInputBoundary = cancelInputBoundary;
         this.rejectInputBoundary = rejectInputBoundary;
         this.sendInputBoundary = sendInputBoundary;
         this.currentUser = currentUser;
         this.viewManagerModel = viewManagerModel;
-    }
-
-    public void searchExecute() {
-        SearchAllUsersInputData input =
-                new SearchAllUsersInputData()...
-        searchAllInputBoundary.execute(input)
     }
 
     public void accept(String sender) {
