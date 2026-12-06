@@ -1,17 +1,23 @@
 package data;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
+import com.google.api.core.ApiFuture;
 import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.Firestore;
 
+import com.google.cloud.firestore.QueryDocumentSnapshot;
+import com.google.cloud.firestore.QuerySnapshot;
 import entity.User;
 import use_case.friend_list.FriendListDataInterface;
 import use_case.friend_request.accept_friend_request.AcceptFriendRequestDataInterface;
 import use_case.friend_request.cancel_friend_request.CancelFriendRequestDataInterface;
 import use_case.friend_request.reject_friend_request.RejectFriendRequestDataInterface;
+import use_case.friend_request.search_all_users.SearchAllUsersDataInterface;
 import use_case.friend_request.send_friend_request.SendFriendRequestDataInterface;
 import use_case.login.LoginUserDataInterface;
 import use_case.signup.SignupUserDataInterface;
@@ -25,7 +31,8 @@ import use_case.signup.SignupUserDataInterface;
  */
 public class UserDataAccessObject implements
         SignupUserDataInterface,
-        LoginUserDataInterface {
+        LoginUserDataInterface,
+        SearchAllUsersDataInterface {
     private static final String USERS = "users";
 
     private final Firestore database;
@@ -109,5 +116,19 @@ public class UserDataAccessObject implements
 
     private static String normalizeEmail(String email) {
         return email.trim().toLowerCase();
+    }
+
+    public ArrayList<String> getAllUsernames() throws InterruptedException, ExecutionException {
+        ArrayList<String> retlist = new ArrayList<>();
+
+        ApiFuture<QuerySnapshot> usernameQuery = database.collection("users").get();
+        List<QueryDocumentSnapshot> usernames = usernameQuery.get().getDocuments();
+        for (QueryDocumentSnapshot document : usernames) {
+            String username = document.getString("username");
+            if (username != null) {
+                retlist.add(username);
+            }
+        }
+        return retlist;
     }
 }

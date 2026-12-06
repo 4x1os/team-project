@@ -67,8 +67,8 @@ public class SignupInteractor implements SignupInputBoundary {
 
             // Saves data to Data Storage, sends to Output, and Success Presenter
             // Saves data to UserFriendData as well
-            userDataAccessObject.save(user);
             friendshipsDAO.addNewUser(username);
+            userDataAccessObject.save(user);
             final SignupOutputData signupOutputData =
                     new SignupOutputData(user.getUsername());
             userPresenter.prepareSuccessView(signupOutputData);

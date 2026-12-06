@@ -9,7 +9,8 @@ public class FriendListController {
 
     public FriendListController(
             FriendListInputBoundary interactor,
-            ViewManagerModel viewManagerModel) {
+            ViewManagerModel viewManagerModel
+    ) {
         this.interactor = interactor;
         this.viewManagerModel = viewManagerModel;
     }

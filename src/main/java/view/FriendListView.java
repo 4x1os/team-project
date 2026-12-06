@@ -18,7 +18,7 @@ public class FriendListView extends JPanel {
     private JList<User> friendsGUIDisplay;
     private final DefaultListModel<User> friendsModel; // updates swing when components change
     private FriendListController friendslistcontroller;
-    private ArrayList<User> friendUsers = new ArrayList<>(); // TODO: change to draw from database insead
+    private ArrayList<User> friendUsers = new ArrayList<>();
     private final ArrayList<String> suggestedFriendNames = new ArrayList<>();
 
     public FriendListView(FriendListViewModel friendlistvm) {
@@ -42,7 +42,7 @@ public class FriendListView extends JPanel {
         JPanel topPanel = new JPanel(new BorderLayout(5,5));
         topPanel.add(searchPanel, BorderLayout.CENTER);
         topPanel.add(friendRequestPage, BorderLayout.SOUTH);
-        add(searchPanel, BorderLayout.NORTH);
+        add(topPanel, BorderLayout.NORTH);
 
         //search button
         searchButton.addActionListener(e -> {
@@ -148,7 +148,7 @@ public class FriendListView extends JPanel {
 
                             drop.setPopupSize(
                                     searchField.getWidth(),
-                                    Math.min(100, listModel.size() * 10)
+                                    Math.min(100, listModel.size() * 50)
                             );
                             if (searchField.isShowing()) {
                                 drop.show(

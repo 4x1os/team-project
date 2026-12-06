@@ -4,9 +4,12 @@ import interface_adapter.friend_system.FriendRequestController;
 import interface_adapter.friend_system.FriendRequestViewModel;
 
 import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
-import java.util.function.Consumer;
 
 public class FriendRequestView extends JPanel {
     private final FriendRequestViewModel viewModel;
@@ -15,8 +18,16 @@ public class FriendRequestView extends JPanel {
     private final DefaultListModel<User> incomingRequestModel;
     private final JList<User> pendingRequestList;
     private final JList<User> incomingRequestList;
+    private final ArrayList<User> allUsers = new ArrayList<>();
+    private JTextField searchUser;
 
     public FriendRequestView(FriendRequestViewModel viewModel) {
+        viewModel.addPropertyChangeListener(evt -> {
+            if ("allUsers".equals(evt.getPropertyName())) {
+                updateUserList(viewModel.getAllUsers());
+            }
+        });
+
         DefaultListCellRenderer renderer = new DefaultListCellRenderer(){
             @Override
             public Component getListCellRendererComponent(
@@ -33,6 +44,25 @@ public class FriendRequestView extends JPanel {
             }
         };
         setLayout(new GridLayout(2, 1, 10, 10));
+
+        JButton friendlistpage = new JButton("See friendlist");
+        friendlistpage.addActionListener(e -> {
+            controller.switchToListView();
+        });
+
+        JPanel searchPanel = new JPanel(new BorderLayout(5, 5));
+        JButton searchButton = new JButton("Search for user");
+        JTextField searchUser = createSearchField(suggestedUsers);
+        searchButton.addActionListener(e -> {
+            controller.searchExecute();
+        });
+        searchPanel.add(searchButton);
+        searchPanel.add(searchUser);
+        JPanel toppanel = new JPanel();
+        toppanel.add(friendlistpage);
+        toppanel.add(searchPanel);
+        add(toppanel, BorderLayout.NORTH);
+
         pendingRequestModel = new DefaultListModel<>();
         pendingRequestList = new JList<>(pendingRequestModel);
         pendingRequestList.setCellRenderer(renderer);
@@ -67,7 +97,7 @@ public class FriendRequestView extends JPanel {
         reject.addActionListener( e -> {
             User u = incomingRequestList.getSelectedValue();
             if (u != null) {
-                controller.accept(u.getUsername());
+                controller.reject(u.getUsername());
                 incomingRequestModel.removeElement(u);
             }
         });
@@ -96,5 +126,93 @@ public class FriendRequestView extends JPanel {
         for (User u : users) {
             model.addElement(u);
         }
+    }
+
+    private void updateUserList(ArrayList<User> users) {
+        allUsers.clear();
+        allUsers.addAll(users);
+    }
+
+    public static JTextField createSearchField(ArrayList<String> allUsers) {
+        JTextField searchField = new JTextField(20);
+        JPopupMenu drop = new JPopupMenu();
+        drop.setFocusable(false);
+
+        DefaultListModel<String> listModel = new DefaultListModel<>();
+        JList<String> suggestedUsers = new JList<>(listModel);
+        suggestedUsers.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        suggestedUsers.setFocusable(false);
+
+        JScrollPane scroll = new JScrollPane(suggestedUsers);
+        scroll.setBorder(null);
+        drop.add(scroll);
+
+        // pickSelection moves currently suggested selection into search field
+        Runnable pickSelection = () -> {
+            String selected = suggestedUsers.getSelectedValue();
+            if (selected != null) {
+                searchField.setText(selected);
+                drop.setVisible(false);
+            }
+        };
+        suggestedUsers.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2) {
+                    pickSelection.run();
+                }
+            }
+        });
+
+        // updates text field whenever user input changes
+        searchField.getDocument().addDocumentListener(
+                new DocumentListener() {
+                    private void updateSuggesinns() {
+                        String input = searchField.getText()
+                                .trim();
+                        listModel.clear();
+                        if (input.isEmpty()) {
+                            drop.setVisible(false);
+                            return;
+                        }
+                        for (String name : allUsers) {
+                            if (name.contains(input)) {
+                                listModel.addElement(name);
+                            }
+                        }
+                        if (listModel.isEmpty()) {
+                            drop.setVisible(false);
+                        }else {
+                            suggestedUsers.setSelectedIndex(0);
+
+                            drop.setPopupSize(
+                                    searchField.getWidth(),
+                                    Math.min(100, listModel.size() * 50)
+                            );
+                            if (searchField.isShowing()) {
+                                drop.show(
+                                        searchField,
+                                        0,
+                                        searchField.getHeight()
+                                );
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void insertUpdate(DocumentEvent e) {
+                        updateSuggesinns();
+                    }
+                    @Override
+                    public void removeUpdate(DocumentEvent e) {
+                        updateSuggesinns();
+                    }
+                    @Override
+                    public void changedUpdate(DocumentEvent e) {
+                        updateSuggesinns();
+                    }
+                }
+        );
+        return searchField;
     }
 }

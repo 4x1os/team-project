@@ -3,6 +3,7 @@ package app;
 import javax.swing.*;
 import java.awt.CardLayout;
 
+import com.google.cloud.firestore.DocumentSnapshot;
 import data.CurrentUserDataAccess;
 import data.FriendshipDataAccessObject;
 import interface_adapter.friend_system.*;
@@ -15,6 +16,9 @@ import use_case.friend_request.cancel_friend_request.CancelFriendRequestInputBou
 import use_case.friend_request.cancel_friend_request.CancelFriendRequestInteractor;
 import use_case.friend_request.reject_friend_request.RejectFriendRequestInputBoundary;
 import use_case.friend_request.reject_friend_request.RejectFriendRequestInteractor;
+import use_case.friend_request.search_all_users.SearchAllUsersInputBoundary;
+import use_case.friend_request.search_all_users.SearchAllUsersInteractor;
+import use_case.friend_request.search_all_users.SearchAllUsersOutputBoundary;
 import use_case.friend_request.send_friend_request.SendFriendRequestInputBoundary;
 import use_case.friend_request.send_friend_request.SendFriendRequestInteractor;
 import use_case.friend_request.FriendRequestOutputBoundary;
@@ -101,6 +105,7 @@ public class AppBuilder {
     }
     public void initFriendshipDAO(String name) {
         friendshipDAO = new FriendshipDataAccessObject(database.getDatabase(), userDataAccessObject);
+        friendshipDAO.setCurrUser(name);
         addFriendListUseCase();
         addFriendRequestUseCases();
     }
@@ -219,6 +224,16 @@ public class AppBuilder {
                         friendRequestViewModel,
                         viewManagerModel
                 );
+        final SearchAllUsersOutputBoundary searchAllUsersOutputBoundary =
+                new SearchAllUsersPresenter(
+                        friendRequestViewModel,
+                        viewManagerModel
+                );
+        final SearchAllUsersInputBoundary searchAllInteractor =
+                new SearchAllUsersInteractor(
+                    friendshipDAO.getUserdataDAO(),
+                    searchAllUsersOutputBoundary
+                );
         final AcceptFriendRequestInputBoundary acceptInteractor =
                 new AcceptFriendRequestInteractor(
                         friendshipDAO,
@@ -245,6 +260,7 @@ public class AppBuilder {
                 );
         FriendRequestController friendRequestController =
                 new FriendRequestController(
+                        searchAllInteractor,
                         acceptInteractor,
                         cancelInteractor,
                         rejectInteractor,

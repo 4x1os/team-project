@@ -12,6 +12,7 @@ public class FriendRequestViewModel {
     private String message = "";
     private ArrayList<User> incomingRequests = new ArrayList<>();
     private ArrayList<User> pendingRequests = new ArrayList<>();
+    private ArrayList<String> allUsers = new ArrayList<>();
 
     public String getMessage() {
         return message;
@@ -26,6 +27,8 @@ public class FriendRequestViewModel {
     public void setIncomingRequests(ArrayList<User> incomingRequests) { this.incomingRequests = incomingRequests; }
     public ArrayList<User> getPendingRequests() { return new ArrayList<>(this.pendingRequests); }
     public void setPendingRequests(ArrayList<User> pendingRequests) { this.pendingRequests = pendingRequests; }
+    public void setAllUsers(ArrayList<String> allUsers) { this.allUsers = allUsers; }
+    public ArrayList<String> getAllUsers() { return new ArrayList<>(this.allUsers); }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
         support.addPropertyChangeListener(listener);

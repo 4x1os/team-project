@@ -40,32 +40,33 @@ public class FriendshipDataAccessObject implements
         this.userdataDAO = userDAO;
     }
 
+    public String getCurrUser() { return this.currUser; }
+
     public void setCurrUser(String u) {
         this.currUser = u;
     }
 
-    /**
-     * The data recorded for each user.
-     * Each user has their respective FriendDetail object.
-     */
-    private static class FriendDetails {
-        String username;
-        ArrayList<String> friendlist = new ArrayList<>();
-        ArrayList<String> pendingRequests = new ArrayList<>();
-        ArrayList<String> incomingRequests = new ArrayList<>();
+    public UserDataAccessObject getUserdataDAO() { return this.userdataDAO; }
 
-        public FriendDetails(String username) { this.username = username; }
+//    /**
+//     * The data recorded for each user.
+//     * Each user has their respective FriendDetail object.
+//     */
+//    private class FriendDetails {
+//        String username;
+//        ArrayList<String> friendlist = new ArrayList<>();
+//        ArrayList<String> pendingRequests = new ArrayList<>();
+//        ArrayList<String> incomingRequests = new ArrayList<>();
+//
+//        public FriendDetails(String username) { this.username = username; }
 
     /**
      * Returns the user's friendship details (friend list, pending requests, incoming requests)
      * based on their username.
      */
-    private DocumentSnapshot getUserFriendshipData(String name) {
+    public DocumentSnapshot getUserFriendshipData(String name) {
         try {
-            DocumentSnapshot doc = database.collection(FRIENDSHIPS)
-                    .document(name)
-                    .get()
-                    .get();
+            DocumentSnapshot doc = database.collection(FRIENDSHIPS).document(name).get().get();
             if (!doc.exists()) {
                 throw new IllegalArgumentException("Could not find user " + name);
             }
@@ -126,6 +127,7 @@ public class FriendshipDataAccessObject implements
         data.put("friendlist", new ArrayList<String>());
         data.put("pendingRequests", new ArrayList<String>());
         data.put("incomingRequests", new ArrayList<String>());
+        this.currUser = name;
         try {
            database.collection(FRIENDSHIPS).document(name).create(data).get();
         } catch (InterruptedException | ExecutionException e) {
