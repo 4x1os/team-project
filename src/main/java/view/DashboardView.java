@@ -85,7 +85,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         buttonsPanel.add(title);
         buttonsPanel.add(addPrediction);
         buttonsPanel.add(refreshPredictions);
-        board.add(goToFriendList);
+        buttonsPanel.add(goToFriendList);
         buttonsPanel.add(logout);
 
         //Put all profile information together
