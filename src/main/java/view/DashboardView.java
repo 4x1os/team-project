@@ -1,12 +1,8 @@
 package view;
 
-import entity.Prediction;
-import entity.PredictionOption;
-import interface_adapter.ViewManagerModel;
-import interface_adapter.create_prediction.CreatePredictionViewModel;
+
 import interface_adapter.dashboard.*;
-import interface_adapter.login.LoginViewModel;
-import interface_adapter.signup.SignupState;
+
 
 import javax.swing.*;
 import java.awt.*;
@@ -14,6 +10,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 public class DashboardView extends JPanel implements ActionListener, DashboardViewModelListener {
 
@@ -49,7 +46,6 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
 
         refreshPredictions.addActionListener(e ->{
             controller.execute();
-            System.out.println("clicked refresh");
         });
 
         logout.addActionListener(e ->{
@@ -113,18 +109,26 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     private void setFields(DashboardState state){
         field.removeAll();
         field.setLayout(new BoxLayout(field, BoxLayout.Y_AXIS));
-        for (Prediction p : state.getPredictions()){
-            System.out.println("theres a prediction");
+
+        List<String> titles = state.getTitles();
+        List<String> descriptions = state.getDescriptions();
+        List<List<String>> optionTitles = state.getOptionTitles();
+        List<List<Set>> optionVotes = state.getOptionVotes();
+        List<String> authors = state.getAuthors();
+
+
+
+        for (int i = 0; i<titles.toArray().length; i++){
             JPanel prediction = new JPanel();
             prediction.setLayout(new BoxLayout(prediction, BoxLayout.Y_AXIS));
-            JLabel title = new JLabel(p.getTitle());
-            JLabel description = new JLabel("<html><table><tr><td width='500'>" + p.getDescription() + "</td></tr></table></html>");
-            List<PredictionOption> options = p.getOptions();
-            JButton option1 = new JButton(options.get(0).getText() + " (" + options.get(0).getVoteCount() + ")");
-            JButton option2 = new JButton(options.get(1).getText() + " (" + options.get(1).getVoteCount() + ")");
+            JLabel title = new JLabel(titles.get(i));
+            JLabel description = new JLabel("<html><table><tr><td width='500'>" + descriptions.get(i) + "</td></tr></table></html>");
+            
+            JButton option1 = new JButton(optionTitles.get(i).get(0) + " (" + optionVotes.get(i).get(0).size() + ")");
+            JButton option2 = new JButton(optionTitles.get(i).get(1) + " (" + optionVotes.get(i).get(1).size() + ")");
             JSpinner quantity = new JSpinner(new SpinnerNumberModel(1, 1, Integer.MAX_VALUE, 1));
-            option1.addActionListener(e -> vote(p.getTitle(), options.get(0).getText(), quantity));
-            option2.addActionListener(e -> vote(p.getTitle(), options.get(1).getText(), quantity));
+            option1.addActionListener(e -> vote(titles.get(i), optionTitles.get(i).get(0), quantity));
+            option2.addActionListener(e -> vote(titles.get(i), optionTitles.get(i).get(1), quantity));
             title.setAlignmentX(Component.LEFT_ALIGNMENT);
             description.setAlignmentX(Component.LEFT_ALIGNMENT);
             prediction.add(title);
@@ -136,11 +140,13 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
             optionsPanel.add(option2);
             optionsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-            if (Objects.equals(p.getAuthor(), state.getUsername()) || state.getIsAdmin()) {
+            if (Objects.equals(authors.get(i), state.getUsername()) || state.getIsAdmin()) {
                 JButton delete = new JButton("Delete");
                 delete.setBackground(Color.red);
+                delete.setForeground(Color.red);
+                String targetTitle = titles.get(i);
                 delete.addActionListener(e -> {
-                    deleteController.execute(p.getTitle());
+                    deleteController.execute(targetTitle);
                     controller.execute();
                 });
 

@@ -32,7 +32,13 @@ public class DashboardPresenter implements FetchPredictionsOutputBoundary, Delet
         if (!SwingUtilities.isEventDispatchThread()) { SwingUtilities.invokeLater(() -> prepareSuccessView(outputData)); return; }
         final DashboardState state = dashboardViewModel.getState();
 
-        state.setPredictions(outputData.getPredictions());
+        state.setTitles(outputData.getTitles());
+        state.setDescriptions(outputData.getDescriptions());
+        state.setOptionTitles(outputData.getOptionTitles());
+        state.setOptionVotes(outputData.getOptionVotes());
+        state.setAuthors(outputData.getAuthors());
+
+
 
         dashboardViewModel.notifyStateChanged();
     }
