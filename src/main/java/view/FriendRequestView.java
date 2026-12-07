@@ -29,6 +29,19 @@ public class FriendRequestView extends JPanel {
                 updateUserList(viewModel.getAllUsers());
             }
         });
+        viewModel.addPropertyChangeListener(evt -> {
+            if ("message".equals(evt.getPropertyName())) {
+                String message = viewModel.getMessage();
+                if (message != null && !message.isBlank()) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            message,
+                            "Friend Request Outcome",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                }
+            }
+        });
 
         DefaultListCellRenderer renderer = new DefaultListCellRenderer(){
             @Override

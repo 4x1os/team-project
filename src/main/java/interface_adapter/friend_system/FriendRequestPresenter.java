@@ -26,7 +26,6 @@ public class FriendRequestPresenter implements FriendRequestOutputBoundary
     @Override
     public void prepareFailView(String error) {
         friendRequestViewModel.setMessage(error);
-//        friendRequestViewModel.firePropertyChanged();
     }
 
     @Override

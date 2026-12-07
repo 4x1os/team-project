@@ -1,15 +1,13 @@
 package use_case.friend_request.accept_friend_request;
-
 import data_access.FriendshipDataAccessObject;
 import data_access.UserDataAccess;
 import use_case.friend_request.FriendRequestOutputBoundary;
 import use_case.friend_request.FriendRequestOutputData;
 
 public class AcceptFriendRequestInteractor implements AcceptFriendRequestInputBoundary {
-
-    private AcceptFriendRequestDataInterface friendshipDAO;
-    private UserDataAccess userDataAccessObject;
-    private FriendRequestOutputBoundary outputBoundary;
+    private final AcceptFriendRequestDataInterface friendshipDAO;
+    private final UserDataAccess userDataAccessObject;
+    private final FriendRequestOutputBoundary outputBoundary;
 
     public AcceptFriendRequestInteractor(
             FriendshipDataAccessObject friendshipDAO,
@@ -23,11 +21,10 @@ public class AcceptFriendRequestInteractor implements AcceptFriendRequestInputBo
     @Override
     public void execute(AcceptFriendRequestInputData inputData) {
         String sender = inputData.getSender();
-        UserDataAccess data = this.userDataAccessObject;
         FriendRequestOutputBoundary outputBoundary = this.outputBoundary;
         if (sender == null) {
             outputBoundary.prepareFailView("Recipient cannot be left blank");
-        } else if (!data.usernameExists(sender)) {
+        } else if (!this.userDataAccessObject.usernameExists(sender)) {
             outputBoundary.prepareFailView("Intended request does not exist");
         } else if (!this.friendshipDAO.incomingRequestExists(sender)) {
             outputBoundary.prepareFailView("You do not have an incoming from this user");
