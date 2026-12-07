@@ -6,6 +6,9 @@ import data_access.UserDataAccess;
 import use_case.friend_request.FriendRequestOutputBoundary;
 import use_case.friend_request.FriendRequestOutputData;
 
+/**
+ * Executes logic for rejecting an incoming request.
+ */
 public class RejectFriendRequestInteractor implements RejectFriendRequestInputBoundary {
     private final FriendshipDataAccessObject friendshipDAO;
     private final UserDataAccess userDataAccessObject;
@@ -20,6 +23,10 @@ public class RejectFriendRequestInteractor implements RejectFriendRequestInputBo
         this.outputBoundary = outputBoundary;
     }
 
+    /**
+     * Executes use case.
+     * Confirms validity of incoming request and updates database to match.
+     */
     public void execute(CurrentUser user, RejectFriendRequestInputData inputData) {
         String sender = inputData.getSender();
         UserDataAccess data = this.userDataAccessObject;
