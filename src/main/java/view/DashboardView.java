@@ -1,6 +1,7 @@
 package view;
 
 
+import interface_adapter.ViewManagerModel;
 import interface_adapter.dashboard.*;
 import interface_adapter.friend_system.FriendListController;
 import interface_adapter.friend_system.FriendListViewModel;
