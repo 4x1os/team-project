@@ -1,7 +1,6 @@
-package data;
+package database;
 
 import java.io.FileInputStream;
-import java.io.IOException;
 
 import com.google.auth.oauth2.GoogleCredentials;
 import com.google.cloud.firestore.Firestore;

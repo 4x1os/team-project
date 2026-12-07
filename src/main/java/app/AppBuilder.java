@@ -2,12 +2,10 @@ package app;
 
 import javax.swing.*;
 // WILL HAVE TO EVENTUALLY REPLACE application.add(signupView); with viewManager
-import data.Database;
-import data.PredictionDataAccessObject;
-import data.UserDataAccessObject;
-import entity.Prediction;
+import database.Database;
+import data_access.PredictionDataAccess;
+import data_access.UserDataAccess;
 import entity.PredictionFactory;
-import entity.User;
 import entity.UserFactory;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.create_prediction.CreatePredictionController;
@@ -22,7 +20,6 @@ import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
 import interface_adapter.signup.SignupPresenter;
 import interface_adapter.signup.SignupViewModel;
-import use_case.create_prediction.CreatePredictionDataAccessInterface;
 import use_case.create_prediction.CreatePredictionInputBoundary;
 import use_case.create_prediction.CreatePredictionInteractor;
 import use_case.create_prediction.CreatePredictionOutputBoundary;
@@ -54,9 +51,9 @@ public class AppBuilder {
 
     private Database database = new Database();
 
-    private PredictionDataAccessObject predictionDataAccessObject = new PredictionDataAccessObject(database.getDatabase());
+    private PredictionDataAccess predictionDataAccessObject = new PredictionDataAccess(database.getDatabase());
 
-    private UserDataAccessObject userDataAccessObject = new UserDataAccessObject(database.getDatabase());
+    private UserDataAccess userDataAccessObject = new UserDataAccess(database.getDatabase());
 
 
     private CreatePredictionView createPredictionView;

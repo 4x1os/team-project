@@ -7,13 +7,13 @@ public class CreatePredictionViewModel {
 
     private final List<CreatePredictionViewModelListener> listeners = new ArrayList<>();
 
-    private CreatePredictionState state = new CreatePredictionState();
+    private CreateState state = new CreateState();
 
     public static final String VIEW_NAME = "create prediction";
 
-    public CreatePredictionState getState() { return this.state; }
+    public CreateState getState() { return this.state; }
 
-    public void setState(CreatePredictionState state){ this.state = state; }
+    public void setState(CreateState state){ this.state = state; }
 
     public void addListener(CreatePredictionViewModelListener listener) { listeners.add(listener); }
 

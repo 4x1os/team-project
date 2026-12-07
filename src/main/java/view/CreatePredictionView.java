@@ -1,9 +1,7 @@
 package view;
 
-import interface_adapter.ViewManagerModel;
-import interface_adapter.ViewManagerModelListener;
 import interface_adapter.create_prediction.CreatePredictionController;
-import interface_adapter.create_prediction.CreatePredictionState;
+import interface_adapter.create_prediction.CreateState;
 import interface_adapter.create_prediction.CreatePredictionViewModel;
 import interface_adapter.create_prediction.CreatePredictionViewModelListener;
 import interface_adapter.dashboard.DashboardViewModel;
@@ -13,7 +11,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import java.sql.Array;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -113,7 +110,7 @@ public class CreatePredictionView extends JPanel implements ActionListener, Crea
     @Override
     public void stateChanged(){
 
-        final CreatePredictionState currentState = createPredictionViewModel.getState();
+        final CreateState currentState = createPredictionViewModel.getState();
 
         if (!Objects.equals(currentState.getPredictionError(), "")){
             JOptionPane.showMessageDialog(this, currentState.getPredictionError());
@@ -122,7 +119,7 @@ public class CreatePredictionView extends JPanel implements ActionListener, Crea
         setFields(currentState);
     }
 
-    private void setFields(CreatePredictionState state){
+    private void setFields(CreateState state){
 
     }
 
