@@ -4,11 +4,11 @@ import entity.User;
 import entity.UserFactory;
 
 public class SignupInteractor implements SignupInputBoundary{
-    private final SignupUserDataInterface userDataAccessObject;
+    private final SignupDataAccessInterface userDataAccessObject;
     private final SignupOutputBoundary userPresenter;
     private final UserFactory userFactory;
 
-    public SignupInteractor(SignupUserDataInterface signupDataAccessInterface,
+    public SignupInteractor(SignupDataAccessInterface signupDataAccessInterface,
                             SignupOutputBoundary signupOutputBoundary,
                             UserFactory userFactory) {
         this.userDataAccessObject = signupDataAccessInterface;
@@ -61,7 +61,7 @@ public class SignupInteractor implements SignupInputBoundary{
 
         else {
     // ALL VALIDATIONS SATISFIED
-            final User user = userFactory.createUser(username, password, email);
+            final User user = userFactory.createUser(username, password, email, false);
 
             // Saves data to Data Storage, sends to Output, and Success Presenter
             userDataAccessObject.save(user);

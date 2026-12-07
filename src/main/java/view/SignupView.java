@@ -1,4 +1,3 @@
-
 package view;
 
 import javax.swing.*;
@@ -29,10 +28,38 @@ public class SignupView extends JPanel implements SignupViewModelListener {
         setLayout(new BorderLayout());
         JPanel form = new JPanel(new GridLayout(5, 2, 10, 10));
 
-        usernameField = new JTextField(20);
-        emailField = new JTextField(20);
-        passwordField = new JPasswordField(20);
-        passwordConfirm = new JPasswordField(20);
+        usernameField = new JTextField(20){
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                drawPlaceholder(g, this, "Choose a unique username");
+            }
+        };
+
+        emailField = new JTextField(20){
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                drawPlaceholder(g, this, "@mail.utoronto.ca or @utoronto.ca");
+            }
+        };
+
+        passwordField = new JPasswordField(20){
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                drawPlaceholder(g, this, "8+ chars, uppercase, !@# ");
+            }
+        };
+
+        passwordConfirm = new JPasswordField(20){
+            @Override
+            protected void paintComponent(Graphics g){
+               super.paintComponent(g);
+               drawPlaceholder(g, this, "Re-enter password");
+            }
+        };
+
         submit = new JButton(SignupViewModel.SIGNUP_BUTTON_LABEL);
         login = new JButton(SignupViewModel.TO_LOGIN_BUTTON_LABEL);
 
@@ -60,13 +87,6 @@ public class SignupView extends JPanel implements SignupViewModelListener {
         addRepeatPasswordListener();
 
         // UofT Market logo resized and inserted below sign up form
-
-        addUsernameListener();
-        addPasswordListener();
-        addRepeatPasswordListener();
-        addEmailListener();
-        signupViewModel.addListener(this);
-
         ImageIcon logo = new ImageIcon(getClass().getResource("/UoftMarket.png"));
         // Resized image
         Image resizedLogo = logo.getImage().getScaledInstance(
@@ -94,6 +114,21 @@ public class SignupView extends JPanel implements SignupViewModelListener {
         add(topPanel, BorderLayout.NORTH);
 
         add(imageLogo, BorderLayout.CENTER);
+    }
+
+// Adds a signup placeholder text
+    private void drawPlaceholder(Graphics g, JTextField field, String text) {
+        if (field.getDocument().getLength() == 0) {
+            g.setColor(Color.GRAY);
+
+            FontMetrics metrics = g.getFontMetrics();
+
+            int x = field.getInsets().left + 2;
+            int y = (field.getHeight() - metrics.getHeight()) / 2
+                    + metrics.getAscent();
+
+            g.drawString(text, x, y);
+        }
     }
 
     private void addUsernameListener() {

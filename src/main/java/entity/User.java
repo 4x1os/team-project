@@ -15,6 +15,10 @@ public class User {
     private ArrayList<Vote> votes = new ArrayList<>();
 
     public User(String username, String password, String email) {
+        this(username, password, email, false);
+    }
+
+    public User(String username, String password, String email, boolean admin) {
         if (username == null || username.isEmpty()){
             throw new IllegalArgumentException("Username cannot be null or empty");
         }
@@ -28,6 +32,7 @@ public class User {
         this.username = username;
         this.password = password;
         this.email = email;
+        this.admin = admin;
     }
 
     public String getUsername() {return username;}
@@ -35,6 +40,7 @@ public class User {
     public String getEmail() {return email;}
     public boolean isAdmin() {return admin;}
     public int getTBucks() {return tBucks;}
+    public void setTBucks(int tBucks) {this.tBucks = tBucks;}
     public int getTotalPredictions() {return totalPredictions;}
     public int getSuccessfulPredictions() {return successfulPredictions;}
     public ArrayList<Vote> getVotes() {return votes;}

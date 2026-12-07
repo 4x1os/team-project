@@ -1,4 +1,4 @@
-package use_case.create_vote;
+package use_case.vote_prediction;
 
 import java.util.Map;
 

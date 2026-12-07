@@ -12,8 +12,12 @@ public class CreatePredictionController {
         this.createPredictionInteractor = createPredictionInteractor;
     }
 
-    public void execute(String title, String description, List<String> predictionOptions) {
-        final CreatePredictionInputData createPredictionInputData = new CreatePredictionInputData(title, description, predictionOptions);
+    public void execute(String title, String description, List<String> predictionOptions, String author) {
+        final CreatePredictionInputData createPredictionInputData = new CreatePredictionInputData(title, description, predictionOptions, author);
         createPredictionInteractor.execute(createPredictionInputData);
+    }
+
+    public void switchToDashboardView(){
+        createPredictionInteractor.switchToDashboardView();
     }
 }

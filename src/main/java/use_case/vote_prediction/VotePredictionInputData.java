@@ -1,4 +1,4 @@
-package use_case.create_vote;
+package use_case.vote_prediction;
 
 /**
  * The Input Data for the Vote Prediction Use Case.

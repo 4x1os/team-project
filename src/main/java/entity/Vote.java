@@ -1,7 +1,6 @@
 package entity;
 
 /**vote tracks the position a user creates and the value of the position  */
- */
 public class Vote {
 
     private final User user; // the user who created the position1

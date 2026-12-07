@@ -4,4 +4,5 @@ public class ResolveMarketInputData {
     /* 
     Data resolution,
     TODO: Figure this out
+    */
 }

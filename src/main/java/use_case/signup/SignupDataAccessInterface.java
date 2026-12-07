@@ -1,18 +1,17 @@
 package use_case.signup;
+
 import entity.User;
 
+/**
+ * Data Access Interface to be implemented by Data Access
+ * following CA protocols!
+ */
 public interface SignupDataAccessInterface {
-    
-    /**
-     * Checks if the given user exists.
-     * @param username the username to look for
-     * @return true if a user with the given title exists; false otherwise
-     */
-    boolean existsByUsername(String username);
+    // If username exsists already in Database, need another unique username
+    boolean usernameExists(String username);
 
-    /**
-     * Saves the prediction
-     * @param prediction the prediction to save
-     */
+    // If email exists already in Database, need another UofT email
+    boolean emailExists(String email);
+
     void save(User user);
 }
