@@ -33,6 +33,7 @@ public class FetchPredictionsInteractor implements FetchPredictionsInputBoundary
             List<String> descriptions = new ArrayList<>();
             List<List<String>> optionTitles = new ArrayList<>();
             List<List<Set>> optionVotes = new ArrayList<>();
+            List<List<Integer>> optionVoteCounts = new ArrayList<>();
             List<String> authors = new ArrayList<>();
 
             for (Prediction p : results) {
@@ -42,12 +43,16 @@ public class FetchPredictionsInteractor implements FetchPredictionsInputBoundary
                 List<PredictionOption> options = p.getOptions();
                 List<String> tempTitles = new ArrayList<>();
                 List<Set> tempVotes = new ArrayList<>();
+                List<Integer> tempVoteCounts = new ArrayList<>();
                 for (PredictionOption o : options) {
                     tempTitles.add(o.getText());
                     tempVotes.add(o.getVoterIds());
+                    tempVoteCounts.add(o.getVoteCount());
+
                 }
                 optionTitles.add(tempTitles);
                 optionVotes.add(tempVotes);
+                optionVoteCounts.add(tempVoteCounts);
                 authors.add(p.getAuthor());
 
             }
@@ -55,7 +60,7 @@ public class FetchPredictionsInteractor implements FetchPredictionsInputBoundary
 
 
 
-            FetchPredictionsOutputData outputData = new FetchPredictionsOutputData(titles, descriptions, optionTitles, optionVotes, authors);
+            FetchPredictionsOutputData outputData = new FetchPredictionsOutputData(titles, descriptions, optionTitles, optionVotes, optionVoteCounts, authors);
 
             dashboardPresenter.prepareSuccessView(outputData);
          }

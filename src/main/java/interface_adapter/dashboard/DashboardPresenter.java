@@ -36,6 +36,7 @@ public class DashboardPresenter implements FetchPredictionsOutputBoundary, Delet
         state.setDescriptions(outputData.getDescriptions());
         state.setOptionTitles(outputData.getOptionTitles());
         state.setOptionVotes(outputData.getOptionVotes());
+        state.setOptionVoteCounts(outputData.getOptionVoteCounts());
         state.setAuthors(outputData.getAuthors());
 
 

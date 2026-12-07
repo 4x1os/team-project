@@ -113,7 +113,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         List<String> titles = state.getTitles();
         List<String> descriptions = state.getDescriptions();
         List<List<String>> optionTitles = state.getOptionTitles();
-        List<List<Set>> optionVotes = state.getOptionVotes();
+        List<List<Integer>> optionVotes = state.getOptionVoteCounts();
         List<String> authors = state.getAuthors();
 
 
@@ -124,11 +124,14 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
             JLabel title = new JLabel(titles.get(i));
             JLabel description = new JLabel("<html><table><tr><td width='500'>" + descriptions.get(i) + "</td></tr></table></html>");
             
-            JButton option1 = new JButton(optionTitles.get(i).get(0) + " (" + optionVotes.get(i).get(0).size() + ")");
-            JButton option2 = new JButton(optionTitles.get(i).get(1) + " (" + optionVotes.get(i).get(1).size() + ")");
+            JButton option1 = new JButton(optionTitles.get(i).get(0) + " (" + optionVotes.get(i).get(0) + ")");
+            JButton option2 = new JButton(optionTitles.get(i).get(1) + " (" + optionVotes.get(i).get(1) + ")");
             JSpinner quantity = new JSpinner(new SpinnerNumberModel(1, 1, Integer.MAX_VALUE, 1));
-            option1.addActionListener(e -> vote(titles.get(i), optionTitles.get(i).get(0), quantity));
-            option2.addActionListener(e -> vote(titles.get(i), optionTitles.get(i).get(1), quantity));
+            String tempTitle = titles.get(i);
+            String optionTitle1 = optionTitles.get(i).get(0);
+            String optionTitle2 = optionTitles.get(i).get(1);
+            option1.addActionListener(e -> vote(tempTitle, optionTitle1, quantity));
+            option2.addActionListener(e -> vote(tempTitle, optionTitle2, quantity));
             title.setAlignmentX(Component.LEFT_ALIGNMENT);
             description.setAlignmentX(Component.LEFT_ALIGNMENT);
             prediction.add(title);
