@@ -1,16 +1,11 @@
-package data;
+package data_access;
 
-import com.google.auth.oauth2.GoogleCredentials;
 import com.google.cloud.firestore.*;
-import com.google.firebase.FirebaseApp;
-import com.google.firebase.FirebaseOptions;
-import com.google.firebase.cloud.FirestoreClient;
 
 import entity.PredictionOption;
 import use_case.create_prediction.CreatePredictionDataAccessInterface;
 import com.google.api.core.ApiFuture;
 
-import java.io.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,12 +20,12 @@ import use_case.fetch_predictions.FetchPredictionsDataAccessInterface;
  * DAO for user data implemented using a File to persist the data.
  * this firestore genuinely testing my patience bro
  */
-public class PredictionDataAccessObject implements CreatePredictionDataAccessInterface, FetchPredictionsDataAccessInterface, DeletePredictionDataAccessInterface {
+public class PredictionDataAccess implements CreatePredictionDataAccessInterface, FetchPredictionsDataAccessInterface, DeletePredictionDataAccessInterface {
     private static final String PREDICTIONS = "predictions";
 
     private final Firestore database;
 
-    public PredictionDataAccessObject(Firestore database) { this.database = database; }
+    public PredictionDataAccess(Firestore database) { this.database = database; }
 
 
     public boolean existsByTitle(String title) {

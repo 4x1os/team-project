@@ -1,4 +1,4 @@
-package data;
+package data_access;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -9,7 +9,7 @@ import com.google.cloud.firestore.Firestore;
 
 import entity.User;
 import use_case.login.LoginUserDataInterface;
-import use_case.signup.SignupUserDataInterface;
+import use_case.signup.SignupDataAccessInterface;
 
 /**
  * Firestore-backed user storage.
@@ -18,13 +18,13 @@ import use_case.signup.SignupUserDataInterface;
  *   users/{username} -> { username, password, email, admin, tBucks,
  *                         totalPredictions, successfulPredictions }
  */
-public class UserDataAccessObject implements SignupUserDataInterface, LoginUserDataInterface {
+public class UserDataAccess implements SignupDataAccessInterface, LoginUserDataInterface {
     private static final String USERS = "users";
 
     private final Firestore database;
     private String currentUsername;
 
-    public UserDataAccessObject(Firestore database) {
+    public UserDataAccess(Firestore database) {
         this.database = database;
     }
 
