@@ -20,8 +20,13 @@ public class FetchPredictionsInteractor implements FetchPredictionsInputBoundary
 
         List<Prediction> results = fetchPredictionsDataAccessObject.fetch();
 
-        FetchPredictionsOutputData outputData = new FetchPredictionsOutputData(results);
-        dashboardPresenter.prepareSuccessView(outputData);
+        if (results.isEmpty()){
+            dashboardPresenter.prepareFailView("No predictions exist");
+        } else {
+
+            FetchPredictionsOutputData outputData = new FetchPredictionsOutputData(results);
+            dashboardPresenter.prepareSuccessView(outputData);
+        }
 
     }
 

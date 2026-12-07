@@ -1,4 +1,4 @@
-package data;
+package data_access;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,7 +20,7 @@ import use_case.friend_request.reject_friend_request.RejectFriendRequestDataInte
 import use_case.friend_request.search_all_users.SearchAllUsersDataInterface;
 import use_case.friend_request.send_friend_request.SendFriendRequestDataInterface;
 import use_case.login.LoginUserDataInterface;
-import use_case.signup.SignupUserDataInterface;
+import use_case.signup.SignupDataAccessInterface;
 
 /**
  * Firestore-backed user storage.
@@ -29,8 +29,8 @@ import use_case.signup.SignupUserDataInterface;
  *   users/{username} -> { username, password, email, admin, tBucks,
  *                         totalPredictions, successfulPredictions }
  */
-public class UserDataAccessObject implements
-        SignupUserDataInterface,
+public class UserDataAccess implements
+        SignupDataAccessInterface,
         LoginUserDataInterface,
         SearchAllUsersDataInterface {
     private static final String USERS = "users";
@@ -38,7 +38,7 @@ public class UserDataAccessObject implements
     private final Firestore database;
     private String currentUsername;
 
-    public UserDataAccessObject(Firestore database) {
+    public UserDataAccess(Firestore database) {
         this.database = database;
     }
 
@@ -96,9 +96,16 @@ public class UserDataAccessObject implements
             if (!doc.exists()) {
                 return null;
             }
-            return new User(doc.getString("username"),
+            User user = new User(doc.getString("username"),
                     doc.getString("password"),
-                    doc.getString("email"));
+                    doc.getString("email"),
+                    doc.getBoolean("admin"));
+
+            user.setTBucks(doc.getLong("tBucks").intValue());
+            return user;
+                    
+                    
+
         } catch (InterruptedException | ExecutionException e) {
             throw new RuntimeException("Firestore lookup failed", e);
         }

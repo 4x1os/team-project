@@ -1,19 +1,19 @@
 package use_case.friend_request.reject_friend_request;
 
 import app.CurrentUser;
-import data.FriendshipDataAccessObject;
-import data.UserDataAccessObject;
+import data_access.FriendshipDataAccessObject;
+import data_access.UserDataAccess;
 import use_case.friend_request.FriendRequestOutputBoundary;
 import use_case.friend_request.FriendRequestOutputData;
 
 public class RejectFriendRequestInteractor implements RejectFriendRequestInputBoundary {
     private final FriendshipDataAccessObject friendshipDAO;
-    private final UserDataAccessObject userDataAccessObject;
+    private final UserDataAccess userDataAccessObject;
     private FriendRequestOutputBoundary outputBoundary;
 
     public RejectFriendRequestInteractor(
             FriendshipDataAccessObject friendshipDAO,
-            UserDataAccessObject userDataAccessObject,
+            UserDataAccess userDataAccessObject,
             FriendRequestOutputBoundary outputBoundary) {
         this.friendshipDAO = friendshipDAO;
         this.userDataAccessObject = userDataAccessObject;
@@ -22,7 +22,7 @@ public class RejectFriendRequestInteractor implements RejectFriendRequestInputBo
 
     public void execute(CurrentUser user, RejectFriendRequestInputData inputData) {
         String sender = inputData.getSender();
-        UserDataAccessObject data = this.userDataAccessObject;
+        UserDataAccess data = this.userDataAccessObject;
         FriendRequestOutputBoundary outputBoundary = this.outputBoundary;
         if (sender == null) {
             outputBoundary.prepareFailView("Recipient cannot be left blank");

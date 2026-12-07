@@ -1,7 +1,8 @@
 package use_case.login;
+import entity.User;
 
-import data.CurrentUserDataAccess;
-import data.FriendshipDataAccessObject;
+import data_access.CurrentUserDataAccess;
+import data_access.FriendshipDataAccessObject;
 
 public class LoginInteractor implements LoginInputBoundary {
     private final LoginUserDataInterface userDataAccessObject;
@@ -31,14 +32,17 @@ public class LoginInteractor implements LoginInputBoundary {
         else if (!userDataAccessObject.usernameExists(username)) {
             loginPresenter.prepareFailView("Account does not exist");
         }
-        else if (!userDataAccessObject.getUser(username)
-                .getPassword().equals(password)) {
-            loginPresenter.prepareFailView("Incorrect password");
-        }
-        else { //TEMP HOLDER
-            currentUserDataAccess.setUsername(username);
-            loginPresenter.prepareSuccessView(new LoginOutputData(username));
-            // find some way to update friend list stuff
+        else {
+            final User user = userDataAccessObject.getUser(username);
+
+            if (!user.getPassword().equals(password)) {
+                loginPresenter.prepareFailView("Incorrect password");
+            }
+            else {
+                currentUserDataAccess.setUsername(username);
+                loginPresenter.prepareSuccessView(
+                        new LoginOutputData(username, user.getTBucks(), user.isAdmin()));
+            }
         }
     }
 

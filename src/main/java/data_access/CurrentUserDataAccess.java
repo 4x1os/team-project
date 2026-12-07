@@ -1,4 +1,4 @@
-package data;
+package data_access;
 import app.CurrentUser;
 
 public class CurrentUserDataAccess implements CurrentUser {

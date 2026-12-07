@@ -1,22 +1,14 @@
-package data;
+package data_access;
 import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.FieldValue;
 import com.google.cloud.firestore.Firestore;
 import com.google.cloud.firestore.WriteBatch;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import entity.User;
 import use_case.friend_list.FriendListDataInterface;
 import use_case.friend_request.accept_friend_request.AcceptFriendRequestDataInterface;
 import use_case.friend_request.cancel_friend_request.CancelFriendRequestDataInterface;
 import use_case.friend_request.reject_friend_request.RejectFriendRequestDataInterface;
 import use_case.friend_request.send_friend_request.SendFriendRequestDataInterface;
-import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -32,10 +24,10 @@ public class FriendshipDataAccessObject implements
     private static final String FRIENDSHIPS = "friendships";
     private String currUser;
     private final Firestore database;
-    private final UserDataAccessObject userdataDAO;
+    private final UserDataAccess userdataDAO;
 
 
-    public FriendshipDataAccessObject(Firestore database, UserDataAccessObject userDAO) {
+    public FriendshipDataAccessObject(Firestore database, UserDataAccess userDAO) {
         this.database = database;
         this.userdataDAO = userDAO;
     }
@@ -46,19 +38,7 @@ public class FriendshipDataAccessObject implements
         this.currUser = u;
     }
 
-    public UserDataAccessObject getUserdataDAO() { return this.userdataDAO; }
-
-//    /**
-//     * The data recorded for each user.
-//     * Each user has their respective FriendDetail object.
-//     */
-//    private class FriendDetails {
-//        String username;
-//        ArrayList<String> friendlist = new ArrayList<>();
-//        ArrayList<String> pendingRequests = new ArrayList<>();
-//        ArrayList<String> incomingRequests = new ArrayList<>();
-//
-//        public FriendDetails(String username) { this.username = username; }
+    public UserDataAccess getUserdataDAO() { return this.userdataDAO; }
 
     /**
      * Returns the user's friendship details (friend list, pending requests, incoming requests)
@@ -129,7 +109,7 @@ public class FriendshipDataAccessObject implements
         data.put("incomingRequests", new ArrayList<String>());
         this.currUser = name;
         try {
-           database.collection(FRIENDSHIPS).document(name).create(data).get();
+            database.collection(FRIENDSHIPS).document(name).create(data).get();
         } catch (InterruptedException | ExecutionException e) {
             throw new RuntimeException("Could not save user", e);
         }

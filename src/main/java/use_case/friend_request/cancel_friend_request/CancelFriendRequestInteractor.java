@@ -1,19 +1,19 @@
 package use_case.friend_request.cancel_friend_request;
 
 import app.CurrentUser;
-import data.FriendshipDataAccessObject;
-import data.UserDataAccessObject;
+import data_access.FriendshipDataAccessObject;
+import data_access.UserDataAccess;
 import use_case.friend_request.FriendRequestOutputBoundary;
 import use_case.friend_request.FriendRequestOutputData;
 
 public class CancelFriendRequestInteractor implements CancelFriendRequestInputBoundary {
     private FriendshipDataAccessObject friendshipDAO;
-    private UserDataAccessObject userDataAccessObject;
+    private UserDataAccess userDataAccessObject;
     private FriendRequestOutputBoundary outputBoundary;
 
     public CancelFriendRequestInteractor(
             FriendshipDataAccessObject friendshipDAO,
-            UserDataAccessObject userDataAccessObject,
+            UserDataAccess userDataAccessObject,
             FriendRequestOutputBoundary outputBoundary) {
         this.friendshipDAO = friendshipDAO;
         this.userDataAccessObject = userDataAccessObject;
@@ -24,7 +24,7 @@ public class CancelFriendRequestInteractor implements CancelFriendRequestInputBo
             CurrentUser currentUser,
             CancelFriendRequestInputData inputData) {
         String recipient = inputData.getRecipient();
-        UserDataAccessObject data = this.userDataAccessObject;
+        UserDataAccess data = this.userDataAccessObject;
         if (recipient == null) {
             outputBoundary.prepareFailView("Recipient cannot be left blank");
         } else if (!data.usernameExists(recipient)) {

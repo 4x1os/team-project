@@ -1,14 +1,13 @@
 package use_case.friend_request.search_all_users;
-import data.UserDataAccessObject;
+import data_access.UserDataAccess;
 import java.util.ArrayList;
-import java.util.concurrent.ExecutionException;
 
 public class SearchAllUsersInteractor implements SearchAllUsersInputBoundary {
-    private final UserDataAccessObject userDAO;
+    private final UserDataAccess userDAO;
     private final SearchAllUsersOutputBoundary outputBoundary;
 
     public SearchAllUsersInteractor(
-            UserDataAccessObject userDAO,
+            UserDataAccess userDAO,
             SearchAllUsersOutputBoundary outputBoundary
     ) {
         this.userDAO = userDAO;

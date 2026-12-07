@@ -4,30 +4,32 @@ import entity.Prediction;
 import entity.PredictionOption;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.create_prediction.CreatePredictionViewModel;
-import interface_adapter.dashboard.DashboardController;
-import interface_adapter.dashboard.DashboardState;
-import interface_adapter.dashboard.DashboardViewModel;
-import interface_adapter.dashboard.DashboardViewModelListener;
+import interface_adapter.dashboard.*;
 import interface_adapter.friend_system.FriendListController;
 import interface_adapter.friend_system.FriendListViewModel;
 import interface_adapter.login.LoginViewModel;
 import use_case.friend_list.FriendListInputBoundary;
 import use_case.friend_list.FriendListInputData;
 import use_case.friend_list.FriendListInteractor;
+import interface_adapter.signup.SignupState;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
+import java.util.Objects;
 
 public class DashboardView extends JPanel implements ActionListener, DashboardViewModelListener {
 
     private final DashboardViewModel dashboardViewModel;
     private final ViewManagerModel viewManagerModel;
     private final JPanel board = new JPanel();
+    private final JLabel greetings = new JLabel();
+    private final JLabel tBucksLabel = new JLabel("tBucks: ");
     private final JPanel field = new JPanel();
     private DashboardController controller = null;
+    private DeletePredictionController deleteController = null;
     private final JButton goToFriendList;
     private final JButton addPrediction;
     private final JButton refreshPredictions;
@@ -40,7 +42,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         this.dashboardViewModel.addListener(this);
         this.viewManagerModel = viewManagerModel;
 
-        final JLabel title = new JLabel("Dashboard");
+        final JLabel title = new JLabel(DashboardViewModel.DASHBOARD_TITLE);
 
         addPrediction = new JButton("Create prediction");
 
@@ -72,12 +74,35 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         field.setMaximumSize(new Dimension(500,10000));
         scrollFrame.setPreferredSize(new Dimension(500,1000));
 
-        board.add(title);
-        board.add(addPrediction);
-        board.add(refreshPredictions);
-        board.add(goToFriendList);
-        board.add(logout);
+        //board.add(title);
+        //board.add(addPrediction);
+        //board.add(refreshPredictions);
+        //board.add(logout);
 
+
+        board.setLayout(new BorderLayout());
+
+        // Put's all of interative buttons together
+        JPanel buttonsPanel = new JPanel();
+        buttonsPanel.add(title);
+        buttonsPanel.add(addPrediction);
+        buttonsPanel.add(refreshPredictions);
+        board.add(goToFriendList);
+        buttonsPanel.add(logout);
+
+        //Put all profile information together
+        JPanel profilePanel = new JPanel();
+        profilePanel.setLayout(new BoxLayout(profilePanel, BoxLayout.Y_AXIS));
+        profilePanel.setBorder(BorderFactory.createEmptyBorder(5, 15, 5, 10));
+
+        greetings.setAlignmentX(Component.LEFT_ALIGNMENT);
+        tBucksLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        profilePanel.add(greetings);
+        profilePanel.add(tBucksLabel);
+
+        board.add(profilePanel, BorderLayout.WEST);
+        board.add(buttonsPanel, BorderLayout.EAST);
 
         this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
@@ -88,7 +113,16 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
 
     @Override
     public void stateChanged(){
-        setFields(dashboardViewModel.getState());
+        final DashboardState currentState = dashboardViewModel.getState();
+        greetings.setText("Hi, " + currentState.getUsername());
+        tBucksLabel.setText("<html><b>tBucks:</b> <span style='font-weight: normal;'>"
+                + currentState.getTBucks() + "</span></html>");
+        if (!Objects.equals(currentState.getFetchError(), "")) {
+            JOptionPane.showMessageDialog(this, currentState.getFetchError());
+            currentState.setFetchError("");
+        }
+
+        setFields(currentState);
     }
 
     private void setFields(DashboardState state){
@@ -111,6 +145,17 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
             optionsPanel.add(option1);
             optionsPanel.add(option2);
             optionsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            if (Objects.equals(p.getAuthor(), state.getUsername()) || state.getIsAdmin()) {
+                JButton delete = new JButton("Delete");
+                delete.setBackground(Color.red);
+                delete.addActionListener(e -> {
+                    deleteController.execute(p.getTitle());
+                    controller.execute();
+                });
+
+                optionsPanel.add(delete);
+            }
             prediction.add(optionsPanel);
             prediction.setAlignmentX(Component.LEFT_ALIGNMENT);
             prediction.setBorder(BorderFactory.createLineBorder(Color.black));
@@ -126,5 +171,6 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     }
 
     public void setDashboardController(DashboardController controller) { this.controller = controller; }
+    public void setDeleteController(DeletePredictionController controller) { this.deleteController = controller; }
     public void setFriendListController(FriendListController controller) { this.friendListController = controller; }
 }

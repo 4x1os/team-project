@@ -4,8 +4,8 @@ import javax.swing.*;
 import java.awt.CardLayout;
 
 import com.google.cloud.firestore.DocumentSnapshot;
-import data.CurrentUserDataAccess;
-import data.FriendshipDataAccessObject;
+import data_access.CurrentUserDataAccess;
+import data_access.FriendshipDataAccessObject;
 import interface_adapter.friend_system.*;
 import use_case.friend_list.FriendListInputBoundary;
 import use_case.friend_list.FriendListInteractor;
@@ -27,9 +27,9 @@ import use_case.login.LoginOutputData;
 import view.*;
 
 // WILL HAVE TO EVENTUALLY REPLACE application.add(signupView); with viewManager
-import data.Database;
-import data.PredictionDataAccessObject;
-import data.UserDataAccessObject;
+import database.Database;
+import data_access.PredictionDataAccess;
+import data_access.UserDataAccess;
 import entity.PredictionFactory;
 import entity.UserFactory;
 import interface_adapter.ViewManagerModel;
@@ -39,6 +39,7 @@ import interface_adapter.create_prediction.CreatePredictionViewModel;
 import interface_adapter.dashboard.DashboardController;
 import interface_adapter.dashboard.DashboardPresenter;
 import interface_adapter.dashboard.DashboardViewModel;
+import interface_adapter.dashboard.DeletePredictionController;
 import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
@@ -47,6 +48,9 @@ import interface_adapter.signup.SignupViewModel;
 import use_case.create_prediction.CreatePredictionInputBoundary;
 import use_case.create_prediction.CreatePredictionInteractor;
 import use_case.create_prediction.CreatePredictionOutputBoundary;
+import use_case.delete_prediction.DeletePredictionInputBoundary;
+import use_case.delete_prediction.DeletePredictionInteractor;
+import use_case.delete_prediction.DeletePredictionOutputBoundary;
 import use_case.fetch_predictions.FetchPredictionsInputBoundary;
 import use_case.fetch_predictions.FetchPredictionsInteractor;
 import use_case.fetch_predictions.FetchPredictionsOutputBoundary;
@@ -71,11 +75,9 @@ public class AppBuilder {
 
     private Database database = new Database();
 
+    private PredictionDataAccess predictionDataAccessObject = new PredictionDataAccess(database.getDatabase());
 
-    //THIS NEEDS TO BE A DATA ACCESS OBJECT. ONCE IMPLEMENTED. DONT FORGET.
-
-    private PredictionDataAccessObject predictionDataAccessObject = new PredictionDataAccessObject(database.getDatabase());
-    private UserDataAccessObject userDataAccessObject = new UserDataAccessObject(database.getDatabase());
+    private UserDataAccess userDataAccessObject = new UserDataAccess(database.getDatabase());
     private CurrentUserDataAccess currentUser = new CurrentUserDataAccess();
 
     private CreatePredictionView createPredictionView;
@@ -112,7 +114,7 @@ public class AppBuilder {
     }
     public AppBuilder addCreatePredictionView(){
         createPredictionViewModel = new CreatePredictionViewModel();
-        createPredictionView = new CreatePredictionView(createPredictionViewModel);
+        createPredictionView = new CreatePredictionView(createPredictionViewModel, dashboardViewModel);
         mainWindow.add(createPredictionView, CreatePredictionViewModel.VIEW_NAME);
         return this;
     }
@@ -144,7 +146,7 @@ public class AppBuilder {
 
     public AppBuilder addLoginUseCase(){
         final LoginOutputBoundary loginPresenter =
-                new LoginPresenter(viewManagerModel, loginViewModel);
+                new LoginPresenter(viewManagerModel, loginViewModel, dashboardViewModel);
         final LoginOutputBoundary loginOutputBoundary =
                 new LoginOutputBoundary() {
                     @Override
@@ -181,6 +183,12 @@ public class AppBuilder {
     }
 
     public AppBuilder addDeletePredictionUseCase(){
+        final DeletePredictionOutputBoundary deletePredictionOutputBoundary =
+                new DashboardPresenter(dashboardViewModel, viewManagerModel);
+        final DeletePredictionInputBoundary deletePredictionInteractor =
+                new DeletePredictionInteractor(deletePredictionOutputBoundary, predictionDataAccessObject);
+        DeletePredictionController controller = new DeletePredictionController(deletePredictionInteractor);
+        dashboardView.setDeleteController(controller);
         return this;
     }
 

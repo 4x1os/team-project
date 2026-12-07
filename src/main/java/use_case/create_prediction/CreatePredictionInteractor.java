@@ -25,6 +25,7 @@ public class CreatePredictionInteractor implements CreatePredictionInputBoundary
         final String title = createPredictionInputData.getTitle();
         final String description = createPredictionInputData.getDescription();
         final List<String> options = createPredictionInputData.getPredictionOptions();
+        final String author = createPredictionInputData.getAuthor();
         if (options == null || options.size() < 2){
             createPredictionPresenter.prepareFailView("You need at least 2 prediction options");
         } else if (title == null || title.isBlank()){
@@ -43,7 +44,7 @@ public class CreatePredictionInteractor implements CreatePredictionInputBoundary
                 PredictionOption predictionOption = new PredictionOption(option);
                 predictionOptions.add(predictionOption);
             }
-            Prediction prediction = predictionFactory.create(title, description, predictionOptions);
+            Prediction prediction = predictionFactory.create(title, description, predictionOptions, author);
             createPredictionDataAccessObject.save(prediction);
             
             Map<String, Integer> optionsToVotes = new HashMap<>();

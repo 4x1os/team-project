@@ -15,9 +15,11 @@ public class Main {
                 .addFriendRequestView()
                 .addCreatePredictionView()
                 .addDashboardView()
+                .addCreatePredictionView()
                 .addLoginUseCase()
                 .addSignupUseCase()
                 .addCreatePredictionUseCase()
+                .addDeletePredictionUseCase()
                 .addFetchPredictionsUseCase()
                 .addSearchAllUsersView()
                 .startup();

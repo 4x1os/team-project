@@ -1,9 +1,7 @@
 package view;
 
-import interface_adapter.ViewManagerModel;
-import interface_adapter.ViewManagerModelListener;
 import interface_adapter.create_prediction.CreatePredictionController;
-import interface_adapter.create_prediction.CreatePredictionState;
+import interface_adapter.create_prediction.CreateState;
 import interface_adapter.create_prediction.CreatePredictionViewModel;
 import interface_adapter.create_prediction.CreatePredictionViewModelListener;
 import interface_adapter.dashboard.DashboardViewModel;
@@ -13,13 +11,14 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import java.sql.Array;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class CreatePredictionView extends JPanel implements ActionListener, CreatePredictionViewModelListener {
 
     private final CreatePredictionViewModel createPredictionViewModel;
+    private final DashboardViewModel dashboardViewModel;
     private final JPanel field = new JPanel();
     private final JTextField titleField;
     private final JTextArea descriptionArea;
@@ -30,8 +29,10 @@ public class CreatePredictionView extends JPanel implements ActionListener, Crea
     private final JButton cancel;
     private CreatePredictionController controller = null;
 
-    public CreatePredictionView(CreatePredictionViewModel createPredictionViewModel){
+    public CreatePredictionView(CreatePredictionViewModel createPredictionViewModel, DashboardViewModel dashboardViewModel){
         this.createPredictionViewModel = createPredictionViewModel;
+        this.dashboardViewModel = dashboardViewModel;
+        this.createPredictionViewModel.addListener(this);
         field.setLayout(new BoxLayout(field, BoxLayout.Y_AXIS));
         titleField = new JTextField(25);
         descriptionArea = new JTextArea(5,25);
@@ -49,7 +50,8 @@ public class CreatePredictionView extends JPanel implements ActionListener, Crea
             controller.execute(
                     titleField.getText(),
                     descriptionArea.getText(),
-                    optionList
+                    optionList,
+                    this.dashboardViewModel.getState().getUsername()
 
             );
             clearFields();
@@ -107,10 +109,17 @@ public class CreatePredictionView extends JPanel implements ActionListener, Crea
 
     @Override
     public void stateChanged(){
-        setFields(createPredictionViewModel.getState());
+
+        final CreateState currentState = createPredictionViewModel.getState();
+
+        if (!Objects.equals(currentState.getPredictionError(), "")){
+            JOptionPane.showMessageDialog(this, currentState.getPredictionError());
+        }
+
+        setFields(currentState);
     }
 
-    private void setFields(CreatePredictionState state){
+    private void setFields(CreateState state){
 
     }
 

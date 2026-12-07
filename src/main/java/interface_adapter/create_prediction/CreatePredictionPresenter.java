@@ -2,7 +2,6 @@ package interface_adapter.create_prediction;
 
 import interface_adapter.ViewManagerModel;
 import interface_adapter.dashboard.DashboardViewModel;
-import use_case.create_prediction.CreatePredictionInputData;
 import use_case.create_prediction.CreatePredictionOutputBoundary;
 import use_case.create_prediction.CreatePredictionOutputData;
 
@@ -28,8 +27,13 @@ public class CreatePredictionPresenter implements CreatePredictionOutputBoundary
 
     @Override
     public void prepareFailView(String errorMessage){
-        System.out.println("big fails");
+
+        final CreateState predictionState = createPredictionViewModel.getState();
+        predictionState.setPredictionError(errorMessage);
+        createPredictionViewModel.notifyStateChanged();
     }
+
+
 
     public void switchToDashboardView(){
         viewManagerModel.setState(DashboardViewModel.VIEW_NAME);

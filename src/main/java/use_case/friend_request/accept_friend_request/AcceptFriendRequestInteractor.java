@@ -1,19 +1,19 @@
 package use_case.friend_request.accept_friend_request;
 
-import data.FriendshipDataAccessObject;
-import data.UserDataAccessObject;
+import data_access.FriendshipDataAccessObject;
+import data_access.UserDataAccess;
 import use_case.friend_request.FriendRequestOutputBoundary;
 import use_case.friend_request.FriendRequestOutputData;
 
 public class AcceptFriendRequestInteractor implements AcceptFriendRequestInputBoundary {
 
     private AcceptFriendRequestDataInterface friendshipDAO;
-    private UserDataAccessObject userDataAccessObject;
+    private UserDataAccess userDataAccessObject;
     private FriendRequestOutputBoundary outputBoundary;
 
     public AcceptFriendRequestInteractor(
             FriendshipDataAccessObject friendshipDAO,
-            UserDataAccessObject userDataAccessObject,
+            UserDataAccess userDataAccessObject,
             FriendRequestOutputBoundary outputBoundary) {
         this.friendshipDAO = friendshipDAO;
         this.userDataAccessObject = userDataAccessObject;
@@ -23,7 +23,7 @@ public class AcceptFriendRequestInteractor implements AcceptFriendRequestInputBo
     @Override
     public void execute(AcceptFriendRequestInputData inputData) {
         String sender = inputData.getSender();
-        UserDataAccessObject data = this.userDataAccessObject;
+        UserDataAccess data = this.userDataAccessObject;
         FriendRequestOutputBoundary outputBoundary = this.outputBoundary;
         if (sender == null) {
             outputBoundary.prepareFailView("Recipient cannot be left blank");
