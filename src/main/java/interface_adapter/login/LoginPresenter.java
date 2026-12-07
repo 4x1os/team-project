@@ -1,6 +1,5 @@
 package interface_adapter.login;
 
-import data_access.FriendshipDataAccessObject;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.dashboard.DashboardViewModel;
 import interface_adapter.signup.SignupViewModel;
