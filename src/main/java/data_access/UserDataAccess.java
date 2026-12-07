@@ -116,6 +116,8 @@ public class UserDataAccess implements
         this.currentUsername = username;
     }
 
+    public String getCurrentUsername() { return currentUsername; }
+
     // Firestore document IDs can't contain '/', can't be "." or "..", and must be non-empty.
     private static boolean isValidDocId(String id) {
         return id != null && !id.isEmpty() && !id.contains("/") && !id.equals(".") && !id.equals("..");

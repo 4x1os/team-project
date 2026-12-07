@@ -22,6 +22,7 @@ public class Main {
                 .addDeletePredictionUseCase()
                 .addFetchPredictionsUseCase()
                 .addSearchAllUsersView()
+                .addVotePredictionUseCase()
                 .startup();
         application.setLocationRelativeTo(null);
         application.setVisible(true);

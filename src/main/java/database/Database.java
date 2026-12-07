@@ -17,11 +17,17 @@ public class Database {
     public Database() {
         if (FirebaseApp.getApps().isEmpty()) {
             try {
-                FileInputStream serviceAccount = new FileInputStream(KEY_PATH);
-                FirebaseOptions options = FirebaseOptions.builder()
-                        .setCredentials(GoogleCredentials.fromStream(serviceAccount))
-                        .build();
-                FirebaseApp.initializeApp(options);
+                String keyPath = System.getenv("GOOGLE_APPLICATION_CREDENTIALS");
+                if (keyPath == null && java.nio.file.Files.exists(java.nio.file.Path.of(".firestore.local.properties"))) {
+                    java.util.Properties local = new java.util.Properties();
+                    try (FileInputStream config = new FileInputStream(".firestore.local.properties")) { local.load(config); }
+                    keyPath = local.getProperty("credentials.path");
+                }
+                try (FileInputStream serviceAccount = new FileInputStream(keyPath == null ? KEY_PATH : keyPath)) {
+                    FirebaseOptions options = FirebaseOptions.builder()
+                            .setCredentials(GoogleCredentials.fromStream(serviceAccount)).build();
+                    FirebaseApp.initializeApp(options);
+                }
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }

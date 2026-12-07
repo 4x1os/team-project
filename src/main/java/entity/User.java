@@ -1,15 +1,22 @@
 package entity;
 
+import java.util.ArrayList;
+
 // Entity User represents a user account
 public class User {
     private final String username;
     private final String password;
     private final String email;
-    private boolean admin;
 
+    private boolean admin = false; //TODO: implement admin functionality
     private int tBucks = 500;
     private int totalPredictions = 0;
     private int successfulPredictions = 0;
+    private ArrayList<Vote> votes = new ArrayList<>();
+
+    public User(String username, String password, String email) {
+        this(username, password, email, false);
+    }
 
     public User(String username, String password, String email, boolean admin) {
         if (username == null || username.isEmpty()){
@@ -33,5 +40,41 @@ public class User {
     public String getEmail() {return email;}
     public boolean isAdmin() {return admin;}
     public int getTBucks() {return tBucks;}
-    public void setTBucks(int tBucks) {this.tBucks = tBucks;}
+    public void setTBucks(int tBucks) {
+        if (tBucks < 0) { throw new IllegalArgumentException("Balance cannot be negative"); }
+        this.tBucks = tBucks;
+    }
+    public int getTotalPredictions() {return totalPredictions;}
+    public int getSuccessfulPredictions() {return successfulPredictions;}
+    public ArrayList<Vote> getVotes() {return votes;}
+
+    public void AddTbucks(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Amount to add cannot be negative");
+        }
+        this.tBucks += amount;
+    }
+    public void SubtractTbucks(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Amount to subtract cannot be negative");
+        }
+        if (this.tBucks - amount < 0) {
+            throw new IllegalArgumentException("Insufficient T-bucks");
+        }
+        this.tBucks -= amount;
+    }
+
+    public void incrementTotalPredictions() {
+        this.totalPredictions++;
+    }
+    public void incrementSuccessfulPredictions() {
+        this.successfulPredictions++;
+    }
+    public void addVote(Vote vote) {
+        if (vote == null) {
+            throw new IllegalArgumentException("Vote cannot be null");
+        }
+        this.votes.add(vote);
+    }
+
 }

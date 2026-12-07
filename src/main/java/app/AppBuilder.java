@@ -40,6 +40,8 @@ import interface_adapter.dashboard.DashboardController;
 import interface_adapter.dashboard.DashboardPresenter;
 import interface_adapter.dashboard.DashboardViewModel;
 import interface_adapter.dashboard.DeletePredictionController;
+import interface_adapter.dashboard.VotePredictionController;
+import use_case.vote_prediction.VotePredictionInteractor;
 import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
@@ -82,6 +84,7 @@ public class AppBuilder {
 
     private CreatePredictionView createPredictionView;
     private CreatePredictionViewModel createPredictionViewModel;
+    private DashboardController dashboardController;
     private DashboardView dashboardView;
     private DashboardViewModel dashboardViewModel;
     private SignupView signupView;
@@ -289,8 +292,16 @@ public class AppBuilder {
                 new DashboardPresenter(dashboardViewModel, viewManagerModel);
         final FetchPredictionsInputBoundary fetchPredictionsInteractor =
                 new FetchPredictionsInteractor(fetchPredictionsOutputBoundary, predictionDataAccessObject);
-        DashboardController controller = new DashboardController(fetchPredictionsInteractor);
+        DashboardController controller = new DashboardController(fetchPredictionsInteractor, () -> userDataAccessObject.setCurrentUsername(null));
+        dashboardController = controller;
         dashboardView.setDashboardController(controller);
+        return this;
+    }
+
+    public AppBuilder addVotePredictionUseCase() {
+        DashboardPresenter presenter = new DashboardPresenter(dashboardViewModel, viewManagerModel, () -> dashboardController.execute());
+        dashboardView.setVoteController(new VotePredictionController(
+                new VotePredictionInteractor(predictionDataAccessObject, presenter), userDataAccessObject::getCurrentUsername));
         return this;
     }
 

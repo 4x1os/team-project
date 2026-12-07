@@ -1,9 +1,6 @@
 package view;
 
-import entity.Prediction;
-import entity.PredictionOption;
-import interface_adapter.ViewManagerModel;
-import interface_adapter.create_prediction.CreatePredictionViewModel;
+
 import interface_adapter.dashboard.*;
 import interface_adapter.friend_system.FriendListController;
 import interface_adapter.friend_system.FriendListViewModel;
@@ -13,12 +10,14 @@ import use_case.friend_list.FriendListInputData;
 import use_case.friend_list.FriendListInteractor;
 import interface_adapter.signup.SignupState;
 
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 public class DashboardView extends JPanel implements ActionListener, DashboardViewModelListener {
 
@@ -28,6 +27,8 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     private final JLabel greetings = new JLabel();
     private final JLabel tBucksLabel = new JLabel("tBucks: ");
     private final JPanel field = new JPanel();
+    private VotePredictionController voteController;
+    private boolean voting;
     private DashboardController controller = null;
     private DeletePredictionController deleteController = null;
     private final JButton goToFriendList;
@@ -56,7 +57,6 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
 
         refreshPredictions.addActionListener(e ->{
             controller.execute();
-            System.out.println("clicked refresh");
         });
 
         goToFriendList.addActionListener(e -> {
@@ -128,29 +128,47 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     private void setFields(DashboardState state){
         field.removeAll();
         field.setLayout(new BoxLayout(field, BoxLayout.Y_AXIS));
-        for (Prediction p : state.getPredictions()){
-            System.out.println("theres a prediction");
+
+        List<String> titles = state.getTitles();
+        List<String> descriptions = state.getDescriptions();
+        List<List<String>> optionTitles = state.getOptionTitles();
+        List<List<Integer>> optionVotes = state.getOptionVoteCounts();
+        List<String> authors = state.getAuthors();
+
+
+
+        for (int i = 0; i<titles.toArray().length; i++){
             JPanel prediction = new JPanel();
             prediction.setLayout(new BoxLayout(prediction, BoxLayout.Y_AXIS));
-            JLabel title = new JLabel(p.getTitle());
-            JLabel description = new JLabel("<html><table><tr><td width='500'>" + p.getDescription() + "</td></tr></table></html>");
-            List<PredictionOption> options = p.getOptions();
-            JButton option1 = new JButton(options.get(0).getText());
-            JButton option2 = new JButton(options.get(1).getText());
+            JLabel title = new JLabel(titles.get(i));
+            JLabel description = new JLabel("<html><table><tr><td width='500'>" + descriptions.get(i) + "</td></tr></table></html>");
+
+            JButton option1 = new JButton(optionTitles.get(i).get(0) + " (" + optionVotes.get(i).get(0) + ")");
+            JButton option2 = new JButton(optionTitles.get(i).get(1) + " (" + optionVotes.get(i).get(1) + ")");
+            JSpinner quantity = new JSpinner(new SpinnerNumberModel(1, 1, Integer.MAX_VALUE, 1));
+            String tempTitle = titles.get(i);
+            String optionTitle1 = optionTitles.get(i).get(0);
+            String optionTitle2 = optionTitles.get(i).get(1);
+            option1.addActionListener(e -> vote(tempTitle, optionTitle1, quantity));
+            option2.addActionListener(e -> vote(tempTitle, optionTitle2, quantity));
             title.setAlignmentX(Component.LEFT_ALIGNMENT);
             description.setAlignmentX(Component.LEFT_ALIGNMENT);
             prediction.add(title);
             prediction.add(description);
             JPanel optionsPanel = new JPanel();
+            optionsPanel.add(new JLabel("Votes (1 tBuck each):"));
+            optionsPanel.add(quantity);
             optionsPanel.add(option1);
             optionsPanel.add(option2);
             optionsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-            if (Objects.equals(p.getAuthor(), state.getUsername()) || state.getIsAdmin()) {
+            if (Objects.equals(authors.get(i), state.getUsername()) || state.getIsAdmin()) {
                 JButton delete = new JButton("Delete");
                 delete.setBackground(Color.red);
+                delete.setForeground(Color.red);
+                String targetTitle = titles.get(i);
                 delete.addActionListener(e -> {
-                    deleteController.execute(p.getTitle());
+                    deleteController.execute(targetTitle);
                     controller.execute();
                 });
 
@@ -169,6 +187,32 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     public void actionPerformed(ActionEvent e) {
         System.out.println("Click: " + e);
     }
+
+    private void vote(String title, String option, JSpinner quantity) {
+        if (voting || voteController == null) { return; }
+        try { quantity.commitEdit(); }
+        catch (java.text.ParseException ex) { JOptionPane.showMessageDialog(this, "Enter a positive whole number"); return; }
+        int count = ((Number) quantity.getValue()).intValue();
+        voting = true;
+        logout.setEnabled(false);
+        refreshPredictions.setEnabled(false);
+        addPrediction.setEnabled(false);
+        new SwingWorker<Void, Void>() {
+            @Override protected Void doInBackground() { voteController.execute(title, option, count); return null; }
+            @Override protected void done() {
+                try { get(); }
+                catch (Exception ex) { JOptionPane.showMessageDialog(DashboardView.this, "Voting failed; refresh before retrying"); }
+                finally {
+                    voting = false;
+                    logout.setEnabled(true);
+                    refreshPredictions.setEnabled(true);
+                    addPrediction.setEnabled(true);
+                }
+            }
+        }.execute();
+    }
+
+    public void setVoteController(VotePredictionController controller) { voteController = controller; }
 
     public void setDashboardController(DashboardController controller) { this.controller = controller; }
     public void setDeleteController(DeletePredictionController controller) { this.deleteController = controller; }

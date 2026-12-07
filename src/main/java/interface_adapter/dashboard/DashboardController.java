@@ -8,9 +8,15 @@ import use_case.fetch_predictions.FetchPredictionsInputData;
 import java.util.List;
 
 public class DashboardController {
+    private final Runnable logout;
     private final FetchPredictionsInputBoundary fetchPredictionsInteractor;
 
     public DashboardController(FetchPredictionsInputBoundary fetchPredictionsInteractor){
+        this(fetchPredictionsInteractor, () -> { });
+    }
+
+    public DashboardController(FetchPredictionsInputBoundary fetchPredictionsInteractor, Runnable logout) {
+        this.logout = logout;
         this.fetchPredictionsInteractor = fetchPredictionsInteractor;
     }
 
@@ -25,6 +31,7 @@ public class DashboardController {
     }
 
     public void switchToLoginView(){
+        logout.run();
         fetchPredictionsInteractor.switchToLoginView();
     }
 }
