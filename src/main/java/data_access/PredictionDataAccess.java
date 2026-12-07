@@ -14,13 +14,14 @@ import java.util.concurrent.ExecutionException;
 
 import entity.Prediction;
 import entity.User;
-import use_case.vote_prediction.*;
 import use_case.delete_prediction.DeletePredictionDataAccessInterface;
 import use_case.fetch_predictions.FetchPredictionsDataAccessInterface;
+import use_case.vote_prediction.VotePredictionDataAccessInterface;
+import use_case.vote_prediction.VotePredictionInputData;
+import use_case.vote_prediction.VotePredictionOutputData;
 
 /**
  * DAO for user data implemented using a File to persist the data.
- * this firestore genuinely testing my patience bro
  */
 public class PredictionDataAccess implements CreatePredictionDataAccessInterface, FetchPredictionsDataAccessInterface, DeletePredictionDataAccessInterface, VotePredictionDataAccessInterface {
     private static final String PREDICTIONS = "predictions";
