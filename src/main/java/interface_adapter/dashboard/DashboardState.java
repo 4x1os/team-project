@@ -32,6 +32,8 @@ public class DashboardState {
 
     private List<List<Set>> optionVotes = new ArrayList<>();
 
+    private List<List<Integer>> optionVoteCounts = new ArrayList<>();
+
     private List<String> authors = new ArrayList<>();
 
     public List<String> getTitles() { return this.titles; }
@@ -57,4 +59,12 @@ public class DashboardState {
     public String getFetchError() { return this.fetchError; }
 
     public void setFetchError(String error) { this.fetchError = error; }
+
+    public List<List<Integer>> getOptionVoteCounts() {
+        return optionVoteCounts;
+    }
+
+    public void setOptionVoteCounts(List<List<Integer>> optionVoteCounts) {
+        this.optionVoteCounts = optionVoteCounts;
+    }
 }

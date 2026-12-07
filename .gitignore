@@ -41,3 +41,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+# Local Firebase credentials
+.firestore.local.properties
+java207key.json
+firebasekey.json
+.secrets/
