@@ -2,6 +2,13 @@ package view;
 
 
 import interface_adapter.dashboard.*;
+import interface_adapter.friend_system.FriendListController;
+import interface_adapter.friend_system.FriendListViewModel;
+import interface_adapter.login.LoginViewModel;
+import use_case.friend_list.FriendListInputBoundary;
+import use_case.friend_list.FriendListInputData;
+import use_case.friend_list.FriendListInteractor;
+import interface_adapter.signup.SignupState;
 
 
 import javax.swing.*;
@@ -15,6 +22,7 @@ import java.util.Set;
 public class DashboardView extends JPanel implements ActionListener, DashboardViewModelListener {
 
     private final DashboardViewModel dashboardViewModel;
+    private final ViewManagerModel viewManagerModel;
     private final JPanel board = new JPanel();
     private final JLabel greetings = new JLabel();
     private final JLabel tBucksLabel = new JLabel("tBucks: ");
@@ -23,21 +31,24 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     private boolean voting;
     private DashboardController controller = null;
     private DeletePredictionController deleteController = null;
+    private final JButton goToFriendList;
     private final JButton addPrediction;
     private final JButton refreshPredictions;
     private final JButton logout;
     private final JScrollPane scrollFrame = new JScrollPane(field);
+    private FriendListController friendListController;
 
-    public DashboardView(DashboardViewModel dashboardViewModel){
+    public DashboardView(DashboardViewModel dashboardViewModel, ViewManagerModel viewManagerModel){
         this.dashboardViewModel = dashboardViewModel;
         this.dashboardViewModel.addListener(this);
+        this.viewManagerModel = viewManagerModel;
 
         final JLabel title = new JLabel(DashboardViewModel.DASHBOARD_TITLE);
 
         addPrediction = new JButton("Create prediction");
 
         refreshPredictions = new JButton("Refresh");
-
+        goToFriendList = new JButton("Friend List");
         logout = new JButton("Logout");
 
         addPrediction.addActionListener(e ->{
@@ -46,6 +57,13 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
 
         refreshPredictions.addActionListener(e ->{
             controller.execute();
+        });
+
+        goToFriendList.addActionListener(e -> {
+            friendListController.execute();
+
+            this.viewManagerModel.setState(FriendListViewModel.VIEW_NAME);
+            this.viewManagerModel.notifyViewChanged();
         });
 
         logout.addActionListener(e ->{
@@ -69,6 +87,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         buttonsPanel.add(title);
         buttonsPanel.add(addPrediction);
         buttonsPanel.add(refreshPredictions);
+        board.add(goToFriendList);
         buttonsPanel.add(logout);
 
         //Put all profile information together
@@ -123,7 +142,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
             prediction.setLayout(new BoxLayout(prediction, BoxLayout.Y_AXIS));
             JLabel title = new JLabel(titles.get(i));
             JLabel description = new JLabel("<html><table><tr><td width='500'>" + descriptions.get(i) + "</td></tr></table></html>");
-            
+
             JButton option1 = new JButton(optionTitles.get(i).get(0) + " (" + optionVotes.get(i).get(0) + ")");
             JButton option2 = new JButton(optionTitles.get(i).get(1) + " (" + optionVotes.get(i).get(1) + ")");
             JSpinner quantity = new JSpinner(new SpinnerNumberModel(1, 1, Integer.MAX_VALUE, 1));
@@ -196,6 +215,6 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     public void setVoteController(VotePredictionController controller) { voteController = controller; }
 
     public void setDashboardController(DashboardController controller) { this.controller = controller; }
-
     public void setDeleteController(DeletePredictionController controller) { this.deleteController = controller; }
+    public void setFriendListController(FriendListController controller) { this.friendListController = controller; }
 }

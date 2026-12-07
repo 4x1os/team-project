@@ -11,6 +11,9 @@ public class Main {
         JFrame application = appBuilder
                 .addLoginView()
                 .addSignupView()
+                .addFriendListView()
+                .addFriendRequestView()
+                .addCreatePredictionView()
                 .addDashboardView()
                 .addCreatePredictionView()
                 .addLoginUseCase()
@@ -18,6 +21,7 @@ public class Main {
                 .addCreatePredictionUseCase()
                 .addDeletePredictionUseCase()
                 .addFetchPredictionsUseCase()
+                .addSearchAllUsersView()
                 .addVotePredictionUseCase()
                 .startup();
         application.setLocationRelativeTo(null);

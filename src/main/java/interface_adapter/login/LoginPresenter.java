@@ -27,7 +27,6 @@ public class LoginPresenter implements LoginOutputBoundary {
         loginState.setLoginError(null);
         System.out.println("Credentials verified for: "
                 + loginOutputData.getUsername());
-
         loginViewModel.notifyStateChanged();
 
         dashboardViewModel.getState().setUsername(loginOutputData.getUsername());

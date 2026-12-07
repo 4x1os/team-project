@@ -1,6 +1,31 @@
 package app;
 
 import javax.swing.*;
+import java.awt.CardLayout;
+
+import com.google.cloud.firestore.DocumentSnapshot;
+import data_access.CurrentUserDataAccess;
+import data_access.FriendshipDataAccessObject;
+import interface_adapter.friend_system.*;
+import use_case.friend_list.FriendListInputBoundary;
+import use_case.friend_list.FriendListInteractor;
+import use_case.friend_list.FriendListOutputBoundary;
+import use_case.friend_request.accept_friend_request.AcceptFriendRequestInputBoundary;
+import use_case.friend_request.accept_friend_request.AcceptFriendRequestInteractor;
+import use_case.friend_request.cancel_friend_request.CancelFriendRequestInputBoundary;
+import use_case.friend_request.cancel_friend_request.CancelFriendRequestInteractor;
+import use_case.friend_request.reject_friend_request.RejectFriendRequestInputBoundary;
+import use_case.friend_request.reject_friend_request.RejectFriendRequestInteractor;
+import use_case.friend_request.search_all_users.SearchAllUsersInputBoundary;
+import use_case.friend_request.search_all_users.SearchAllUsersInteractor;
+import use_case.friend_request.search_all_users.SearchAllUsersOutputBoundary;
+import use_case.friend_request.send_friend_request.SendFriendRequestInputBoundary;
+import use_case.friend_request.send_friend_request.SendFriendRequestInteractor;
+import use_case.friend_request.FriendRequestOutputBoundary;
+import interface_adapter.friend_system.FriendRequestPresenter;
+import use_case.login.LoginOutputData;
+import view.*;
+
 // WILL HAVE TO EVENTUALLY REPLACE application.add(signupView); with viewManager
 import database.Database;
 import data_access.PredictionDataAccess;
@@ -35,11 +60,10 @@ import use_case.login.LoginInputBoundary;
 import use_case.login.LoginInteractor;
 import use_case.login.LoginOutputBoundary;
 import use_case.signup.*;
-import view.*;
 import interface_adapter.signup.SignupController;
 
-import java.awt.*;
 import java.io.IOException;
+import java.util.concurrent.ExecutionException;
 
 public class AppBuilder {
 
@@ -56,7 +80,7 @@ public class AppBuilder {
     private PredictionDataAccess predictionDataAccessObject = new PredictionDataAccess(database.getDatabase());
 
     private UserDataAccess userDataAccessObject = new UserDataAccess(database.getDatabase());
-
+    private CurrentUserDataAccess currentUser = new CurrentUserDataAccess();
 
     private CreatePredictionView createPredictionView;
     private CreatePredictionViewModel createPredictionViewModel;
@@ -68,19 +92,28 @@ public class AppBuilder {
     private LoginView loginView;
     private LoginViewModel loginViewModel;
 
-
+    private FriendListView friendsListView;
+    private FriendListViewModel friendListViewModel;
+    private FriendRequestView friendRequestView;
+    private FriendRequestViewModel friendRequestViewModel;
+    private FriendshipDataAccessObject friendshipDAO;
 
 
     public AppBuilder() throws IOException { mainWindow.setLayout(mainLayout); }
 
-
-
     public AppBuilder addDashboardView(){
+
         dashboardViewModel = new DashboardViewModel();
-        dashboardView = new DashboardView(dashboardViewModel);
+        dashboardView = new DashboardView(dashboardViewModel, viewManagerModel);
         mainWindow.add(dashboardView, DashboardViewModel.VIEW_NAME);
 
         return this;
+    }
+    public void initFriendshipDAO(String name) {
+        friendshipDAO = new FriendshipDataAccessObject(database.getDatabase(), userDataAccessObject);
+        friendshipDAO.setCurrUser(name);
+        addFriendListUseCase();
+        addFriendRequestUseCases();
     }
     public AppBuilder addCreatePredictionView(){
         createPredictionViewModel = new CreatePredictionViewModel();
@@ -88,7 +121,6 @@ public class AppBuilder {
         mainWindow.add(createPredictionView, CreatePredictionViewModel.VIEW_NAME);
         return this;
     }
-
 
     public AppBuilder addSignupView(){
         signupViewModel = new SignupViewModel();
@@ -105,27 +137,45 @@ public class AppBuilder {
     }
 
     public AppBuilder addSignupUseCase(){
+        FriendshipDataAccessObject signupFriendshipDAO = new FriendshipDataAccessObject(database.getDatabase(), userDataAccessObject);
         final SignupOutputBoundary signupOutputBoundary =
                 new SignupPresenter(viewManagerModel, signupViewModel, loginViewModel);
         final SignupInputBoundary signupInteractor =
-                new SignupInteractor(userDataAccessObject, signupOutputBoundary, userFactory);
+                new SignupInteractor(userDataAccessObject, signupFriendshipDAO, signupOutputBoundary, userFactory);
         SignupController controller = new SignupController(signupInteractor);
         signupView.setSignupController(controller);
         return this;
     }
 
     public AppBuilder addLoginUseCase(){
-        final LoginOutputBoundary loginOutputBoundary =
+        final LoginOutputBoundary loginPresenter =
                 new LoginPresenter(viewManagerModel, loginViewModel, dashboardViewModel);
+        final LoginOutputBoundary loginOutputBoundary =
+                new LoginOutputBoundary() {
+                    @Override
+                    public void prepareSuccessView(LoginOutputData data) {
+                        initFriendshipDAO(data.getUsername());
+                        loginPresenter.prepareSuccessView(data);
+                    }
+                    @Override
+                    public void prepareFailView(String errorMessage) {
+                        loginPresenter.prepareFailView(errorMessage);
+                    }
+                    @Override
+                    public void switchToSignupView() {
+                        loginPresenter.switchToSignupView();
+                    }
+                };
+
 
         final LoginInputBoundary loginInteractor =
-                new LoginInteractor(userDataAccessObject, loginOutputBoundary);
+                new LoginInteractor(userDataAccessObject, loginOutputBoundary, currentUser, friendshipDAO);
         LoginController controller = new LoginController(loginInteractor);
         loginView.setLoginController(controller);
         return this;
     }
 
-    public AppBuilder addCreatePredictionUseCase(){
+    public AppBuilder addCreatePredictionUseCase() {
         final CreatePredictionOutputBoundary createPredictionOutputBoundary =
                 new CreatePredictionPresenter(createPredictionViewModel, viewManagerModel);
         final CreatePredictionInputBoundary createPredictionInteractor =
@@ -142,6 +192,98 @@ public class AppBuilder {
                 new DeletePredictionInteractor(deletePredictionOutputBoundary, predictionDataAccessObject);
         DeletePredictionController controller = new DeletePredictionController(deletePredictionInteractor);
         dashboardView.setDeleteController(controller);
+        return this;
+    }
+
+    public AppBuilder addFriendListUseCase() {
+        final FriendListOutputBoundary friendListOutputBoundary =
+                new FriendListPresenter(
+                        friendListViewModel,
+                        viewManagerModel
+                );
+        final FriendListInputBoundary friendListInteractor =
+                new FriendListInteractor(
+                        friendshipDAO,
+                        friendListOutputBoundary
+                );
+        FriendListController friendListController =
+                new FriendListController(
+                        friendListInteractor,
+                        viewManagerModel
+                );
+        friendsListView.setFriendListController(friendListController);
+        dashboardView.setFriendListController(friendListController);
+        return this;
+    }
+
+    public AppBuilder addFriendRequestView() {
+        friendRequestViewModel = new FriendRequestViewModel();
+        friendRequestView = new FriendRequestView(friendRequestViewModel);
+        mainWindow.add(friendRequestView, FriendRequestViewModel.VIEW_NAME);
+        return this;
+    }
+
+    public AppBuilder addFriendListView() {
+        friendListViewModel = new FriendListViewModel();
+        friendsListView = new FriendListView(friendListViewModel);
+        mainWindow.add(friendsListView, FriendListViewModel.VIEW_NAME);
+        return this;
+    }
+
+    public AppBuilder addFriendRequestUseCases() {
+        final FriendRequestOutputBoundary friendRequestOutputBoundary =
+                new FriendRequestPresenter(
+                        friendRequestViewModel,
+                        viewManagerModel
+                );
+        final AcceptFriendRequestInputBoundary acceptInteractor =
+                new AcceptFriendRequestInteractor(
+                        friendshipDAO,
+                        userDataAccessObject,
+                        friendRequestOutputBoundary
+                );
+        final CancelFriendRequestInputBoundary cancelInteractor =
+                new CancelFriendRequestInteractor(
+                        friendshipDAO,
+                        userDataAccessObject,
+                        friendRequestOutputBoundary
+                );
+        final RejectFriendRequestInputBoundary rejectInteractor =
+                new RejectFriendRequestInteractor(
+                        friendshipDAO,
+                        userDataAccessObject,
+                        friendRequestOutputBoundary
+                );
+        final SendFriendRequestInputBoundary sendInteractor =
+                new SendFriendRequestInteractor(
+                        friendshipDAO,
+                        userDataAccessObject,
+                        friendRequestOutputBoundary
+                );
+        FriendRequestController friendRequestController =
+                new FriendRequestController(
+                        acceptInteractor,
+                        cancelInteractor,
+                        rejectInteractor,
+                        sendInteractor,
+                        currentUser,
+                        viewManagerModel
+                );
+        friendRequestView.setController(friendRequestController);
+        return this;
+    }
+
+    public AppBuilder addSearchAllUsersView() {
+        final SearchAllUsersOutputBoundary searchAllUsersOutputPresenter =
+                new SearchAllUsersPresenter(friendRequestViewModel);
+        final SearchAllUsersInputBoundary searchAllUsersInteractor =
+                new SearchAllUsersInteractor(
+                        userDataAccessObject,
+                        searchAllUsersOutputPresenter
+                );
+        final SearchAllUsersController searchAllUsersController =
+                new SearchAllUsersController(searchAllUsersInteractor);
+        friendRequestView.setSearchAllUsersController(searchAllUsersController);
         return this;
     }
 

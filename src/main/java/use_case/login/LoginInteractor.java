@@ -1,14 +1,20 @@
 package use_case.login;
 import entity.User;
 
+import data_access.CurrentUserDataAccess;
+import data_access.FriendshipDataAccessObject;
+
 public class LoginInteractor implements LoginInputBoundary {
     private final LoginUserDataInterface userDataAccessObject;
     private final LoginOutputBoundary loginPresenter;
+    private final CurrentUserDataAccess currentUserDataAccess;
 
     public LoginInteractor(LoginUserDataInterface userDataAccessObject,
-                           LoginOutputBoundary loginPresenter) {
+                           LoginOutputBoundary loginPresenter,
+                           CurrentUserDataAccess currentUserDataAccess, FriendshipDataAccessObject friendsDAO) {
         this.userDataAccessObject = userDataAccessObject;
         this.loginPresenter = loginPresenter;
+        this.currentUserDataAccess = currentUserDataAccess;
     }
 
     @Override
