@@ -136,6 +136,12 @@ public class FriendshipDataAccessObject implements
     }
 
     public ArrayList<User> getFriendList() {
+        if (currUser == null || currUser.isBlank()) {
+            throw new IllegalStateException("current user not properly set");
+        }
+        if (!checkUserExists(currUser)) {
+            throw new IllegalStateException("current user's document does not exist in the database " + currUser);
+        }
         ArrayList<String> list =
                 getStringList(currUser, "friendlist");
         return stringListtoUserList(list);
@@ -149,30 +155,65 @@ public class FriendshipDataAccessObject implements
     }
 
     public ArrayList<User> getIncomingRequests() {
+        if (currUser == null || currUser.isBlank()) {
+            throw new IllegalStateException("current user not properly set");
+        }
+        if (!checkUserExists(currUser)) {
+            throw new IllegalStateException("current user's document does not exist in the database " + currUser);
+        }
         ArrayList<String> list =
                 getStringList(currUser, "incomingRequests");
         return stringListtoUserList(list);
     }
 
     public Boolean incomingRequestExists(String sender) {
+        if (currUser == null || currUser.isBlank()) {
+            throw new IllegalStateException("current user not properly set");
+        }
+        if (!checkUserExists(currUser)) {
+            throw new IllegalStateException("current user's document does not exist in the database " + currUser);
+        }
         ArrayList<String> list =
                 getStringList(currUser, "incomingRequests");
         return list.contains(sender);
     }
 
     public ArrayList<User> getPendingRequests() {
+        if (currUser == null || currUser.isBlank()) {
+            throw new IllegalStateException("current user not properly set");
+        }
+        if (!checkUserExists(currUser)) {
+            throw new IllegalStateException("current user's document does not exist in the database " + currUser);
+        }
         ArrayList<String> list =
                 getStringList(currUser, "pendingRequests");
         return stringListtoUserList(list);
     }
 
     public Boolean pendingRequestExists(String recipient) {
-        ArrayList<String> list =
-                getStringList(currUser, "pendingRequests");
+        if (currUser == null || currUser.isBlank()) {
+            throw new IllegalStateException("current user not properly set");
+        }
+        if (!checkUserExists(currUser)) {
+            throw new IllegalStateException("current user's document does not exist in the database " + currUser);
+        }
+        ArrayList<String> list = getStringList(currUser, "pendingRequests");
         return list.contains(recipient);
     }
 
     public void createRequest(String recipient) {
+        if (currUser == null || currUser.isBlank()) {
+            throw new IllegalStateException("current user not properly set");
+        }
+        if (!userdataDAO.usernameExists(recipient)) {
+            throw new IllegalArgumentException("recipient does not exist");
+        }
+        if (!checkUserExists(currUser)) {
+            throw new IllegalStateException("current user's document does not exist in the database " + currUser);
+        }
+        if (!checkUserExists(recipient)) {
+            throw new IllegalStateException("recipient's document does not exist in the database " + recipient);
+        }
         WriteBatch batch = database.batch();
         batch.update(
                 database.collection(FRIENDSHIPS).document(currUser),
@@ -189,6 +230,18 @@ public class FriendshipDataAccessObject implements
     }
 
     public void deletePendingRequest(String recipient) {
+        if (currUser == null || currUser.isBlank()) {
+            throw new IllegalStateException("current user not properly set");
+        }
+        if (!checkUserExists(currUser)) {
+            throw new IllegalStateException("current user's document does not exist in the database " + currUser);
+        }
+        if (!userdataDAO.usernameExists(recipient)) {
+            throw new IllegalArgumentException("recipient does not exist");
+        }
+        if (!checkUserExists(recipient)) {
+            throw new IllegalStateException("recipient's document does not exist in the database " + recipient);
+        }
         WriteBatch batch = database.batch();
         batch.update(
                 database.collection(FRIENDSHIPS).document(currUser),
@@ -204,6 +257,18 @@ public class FriendshipDataAccessObject implements
     }
 
     public void deleteIncomingRequest(String sender) {
+        if (currUser == null || currUser.isBlank()) {
+            throw new IllegalStateException("current user not properly set");
+        }
+        if (!checkUserExists(currUser)) {
+            throw new IllegalStateException("current user's document does not exist in the database " + currUser);
+        }
+        if (!userdataDAO.usernameExists(sender)) {
+            throw new IllegalArgumentException("sender does not exist");
+        }
+        if (!checkUserExists(sender)) {
+            throw new IllegalStateException("recipient's document does not exist in the database " + sender);
+        }
         WriteBatch batch = database.batch();
         batch.update(
                 database.collection(FRIENDSHIPS).document(sender),
@@ -218,21 +283,41 @@ public class FriendshipDataAccessObject implements
         commitBatch(batch, "failed to delete incoming request");
     }
 
-    public void addFriend(String name) {
+    public void acceptIncomingRequest(String sender) {
+        if (currUser == null || currUser.isBlank()) {
+            throw new IllegalStateException("current user not properly set");
+        }
+        if (!checkUserExists(currUser)) {
+            throw new IllegalStateException("current user's document does not exist in the database " + currUser);
+        }
+        if (!userdataDAO.usernameExists(sender)) {
+            throw new IllegalArgumentException("sender does not exist");
+        }
+        if (!checkUserExists(sender)) {
+            throw new IllegalStateException("recipient's document does not exist in the database " + sender);
+        }
         WriteBatch batch = database.batch();
-        deletePendingRequest(name);
-        deleteIncomingRequest(currUser);
-
         batch.update(
                 database.collection(FRIENDSHIPS).document(currUser),
                 "friendlist",
-                FieldValue.arrayUnion(name)
+                FieldValue.arrayUnion(sender)
         );
         batch.update(
-                database.collection(FRIENDSHIPS).document(name),
+                database.collection(FRIENDSHIPS).document(sender),
                 "friendlist",
                 FieldValue.arrayUnion(currUser)
-        ); commitBatch(batch, "failed to add friend");
+        );
+        batch.update(
+                database.collection(FRIENDSHIPS).document(sender),
+                "pendingRequests",
+                FieldValue.arrayRemove(currUser)
+        );
+        batch.update(
+                database.collection(FRIENDSHIPS).document(currUser),
+                "incomingRequests",
+                FieldValue.arrayRemove(sender)
+        );
+        commitBatch(batch, "failed to add friend");
     }
 
 

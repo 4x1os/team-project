@@ -2,7 +2,6 @@ package interface_adapter.friend_system;
 import interface_adapter.ViewManagerModel;
 import use_case.friend_request.FriendRequestOutputBoundary;
 import use_case.friend_request.FriendRequestOutputData;
-import use_case.friend_request.search_all_users.SearchAllUsersOutputData;
 
 public class FriendRequestPresenter implements FriendRequestOutputBoundary
         {

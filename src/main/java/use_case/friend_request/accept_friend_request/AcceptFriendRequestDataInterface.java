@@ -7,7 +7,7 @@ import java.util.ArrayList;
 public interface AcceptFriendRequestDataInterface {
     Boolean incomingRequestExists(String sender);
     void deleteIncomingRequest(String sender);
-    void addFriend(String name);
+    void acceptIncomingRequest(String name);
     ArrayList<User> getIncomingRequests();
     ArrayList<User> getPendingRequests();
 }

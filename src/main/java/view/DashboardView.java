@@ -59,6 +59,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
 
         goToFriendList.addActionListener(e -> {
             friendListController.execute();
+
             this.viewManagerModel.setState(FriendListViewModel.VIEW_NAME);
             this.viewManagerModel.notifyViewChanged();
         });

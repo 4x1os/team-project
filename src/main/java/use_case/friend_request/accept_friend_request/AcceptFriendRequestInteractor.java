@@ -32,13 +32,12 @@ public class AcceptFriendRequestInteractor implements AcceptFriendRequestInputBo
         } else if (!this.friendshipDAO.incomingRequestExists(sender)) {
             outputBoundary.prepareFailView("You do not have an incoming from this user");
         } else {
+            this.friendshipDAO.acceptIncomingRequest(sender);
             this.friendshipDAO.deleteIncomingRequest(sender);
-            this.friendshipDAO.addFriend(sender);
 
-            String message = "Friend request successfully accepted";
             FriendRequestOutputData outputData =
                     new FriendRequestOutputData(
-                            message,
+                            "Friend request successfully accepted",
                             this.friendshipDAO.getIncomingRequests(),
                             this.friendshipDAO.getPendingRequests()
                     );

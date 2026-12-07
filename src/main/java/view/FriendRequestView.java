@@ -11,7 +11,6 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
-import java.util.concurrent.ExecutionException;
 
 public class FriendRequestView extends JPanel {
     private final FriendRequestViewModel viewModel;
@@ -55,7 +54,7 @@ public class FriendRequestView extends JPanel {
 
         JPanel searchPanel = new JPanel(new BorderLayout(5, 5));
         JButton searchButton = new JButton("Search for user");
-        searchUser = createSearchField(allUsers);
+        searchUser = createSearchField(allUsers, controller);
         searchButton.addActionListener(e -> {
             String username = searchUser.getText().trim();
             if (!username.isEmpty()) { }
@@ -79,6 +78,8 @@ public class FriendRequestView extends JPanel {
         JPanel pendingRequestButtonPanel = new JPanel();
         pendingRequestButtonPanel.add(cancel);
         JPanel pendingRequestPanel = new JPanel(new BorderLayout());
+        pendingRequestPanel.setBorder(BorderFactory.createTitledBorder("Pending Requests"));
+        pendingRequestButtonPanel.add(new JScrollPane(pendingRequestList), BorderLayout.CENTER);
         pendingRequestPanel.add(pendingRequestButtonPanel, BorderLayout.SOUTH);
         add(pendingRequestPanel);
 
@@ -120,6 +121,10 @@ public class FriendRequestView extends JPanel {
             if ("pendingRequests".equals(evt.getPropertyName())) {
                 updateList(pendingRequestModel, viewModel.getPendingRequests());
             }
+            if ("".equals(evt.getPropertyName())) {
+                updateList(pendingRequestModel, viewModel.getPendingRequests());
+                updateList(incomingRequestModel, viewModel.getIncomingRequests());
+            }
         });
     }
 
@@ -139,7 +144,7 @@ public class FriendRequestView extends JPanel {
         System.out.println("usernames fetched: " + allUsers);
     }
 
-    public static JTextField createSearchField(ArrayList<String> users) {
+    public JTextField createSearchField(ArrayList<String> users, FriendRequestController controller) {
         JTextField searchField = new JTextField(20);
         JPopupMenu drop = new JPopupMenu();
         drop.setFocusable(false);
@@ -153,22 +158,20 @@ public class FriendRequestView extends JPanel {
         scroll.setBorder(null);
         drop.add(scroll);
 
-        // pickSelection moves currently suggested selection into search field
-        Runnable pickSelection = () -> {
-            String selected = suggestedUsers.getSelectedValue();
-            if (selected != null) {
-                searchField.setText(selected);
-                drop.setVisible(false);
-            }
-        };
         suggestedUsers.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2) {
-                    pickSelection.run();
+                    String selected = suggestedUsers.getSelectedValue();
+                    if (selected != null) {
+                            sendRequest(selected);
+                            searchField.setText("");
+                            drop.setVisible(false);
+                        }
+                    }
                 }
             }
-        });
+        );
 
         // updates text field whenever user input changes
         searchField.getDocument().addDocumentListener(
@@ -225,5 +228,17 @@ public class FriendRequestView extends JPanel {
     public void setSearchAllUsersController(SearchAllUsersController controller) {
         this.searchAllUsersController = controller;
         this.searchAllUsersController.execute();
+    }
+
+    private void sendRequest(String selected) {
+        int choice = JOptionPane.showConfirmDialog(
+                this,
+                "Send " + selected + " a friend request?",
+                "Friend Request",
+                JOptionPane.YES_NO_OPTION
+        );
+        if (choice == JOptionPane.YES_OPTION) {
+            controller.send(selected);
+        }
     }
 }

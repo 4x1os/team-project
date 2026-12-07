@@ -38,6 +38,7 @@ public class LoginInteractor implements LoginInputBoundary {
         else { //TEMP HOLDER
             currentUserDataAccess.setUsername(username);
             loginPresenter.prepareSuccessView(new LoginOutputData(username));
+            // find some way to update friend list stuff
         }
     }
 
