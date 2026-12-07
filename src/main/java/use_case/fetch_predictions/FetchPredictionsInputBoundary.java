@@ -7,4 +7,6 @@ public interface FetchPredictionsInputBoundary {
     void switchToCreatePredictionView();
 
     void switchToLoginView();
+
+    void switchToFriendListView();
 }

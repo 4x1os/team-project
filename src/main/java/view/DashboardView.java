@@ -139,7 +139,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
             JPanel prediction = new JPanel();
             prediction.setLayout(new BoxLayout(prediction, BoxLayout.Y_AXIS));
             JLabel title = new JLabel(titles.get(i));
-            JLabel description = new JLabel("<html><table><tr><td width='500'>" + descriptions.get(i) + "</td></tr></table></html>");
+            JLabel description = new JLabel("<html><table><tr><td width='800'>" + descriptions.get(i) + "</td></tr></table></html>");
 
             JButton option1 = new JButton(optionTitles.get(i).get(0) + " (" + optionVotes.get(i).get(0) + ")");
             JButton option2 = new JButton(optionTitles.get(i).get(1) + " (" + optionVotes.get(i).get(1) + ")");

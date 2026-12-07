@@ -314,7 +314,7 @@ public class AppBuilder {
         viewManagerModel.setState(SignupViewModel.VIEW_NAME);
         viewManagerModel.notifyViewChanged();
 
-        application.setSize(550, 400);
+        application.setSize(800, 400);
         application.setLocation(0,0);
         //application.setLocationRelativeTo(null);
         return application;
