@@ -1,9 +1,5 @@
 package app;
 
-import javax.swing.*;
-import java.awt.CardLayout;
-
-import com.google.cloud.firestore.DocumentSnapshot;
 import data_access.CurrentUserDataAccess;
 import data_access.FriendshipDataAccessObject;
 import interface_adapter.friend_system.*;
@@ -61,9 +57,9 @@ import use_case.login.LoginInteractor;
 import use_case.login.LoginOutputBoundary;
 import use_case.signup.*;
 import interface_adapter.signup.SignupController;
-
 import java.io.IOException;
-import java.util.concurrent.ExecutionException;
+import java.awt.CardLayout;
+import javax.swing.*;
 
 public class AppBuilder {
 
