@@ -104,7 +104,7 @@ public class AppBuilder {
     public AppBuilder addDashboardView(){
 
         dashboardViewModel = new DashboardViewModel();
-        dashboardView = new DashboardView(dashboardViewModel, viewManagerModel);
+        dashboardView = new DashboardView(dashboardViewModel);
         mainWindow.add(dashboardView, DashboardViewModel.VIEW_NAME);
 
         return this;

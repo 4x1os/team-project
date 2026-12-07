@@ -34,4 +34,8 @@ public class DashboardController {
         logout.run();
         fetchPredictionsInteractor.switchToLoginView();
     }
+
+    public void switchToFriendListView(){
+        fetchPredictionsInteractor.switchToFriendListView();
+    }
 }

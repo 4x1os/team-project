@@ -22,7 +22,6 @@ import java.util.Set;
 public class DashboardView extends JPanel implements ActionListener, DashboardViewModelListener {
 
     private final DashboardViewModel dashboardViewModel;
-    private final ViewManagerModel viewManagerModel;
     private final JPanel board = new JPanel();
     private final JLabel greetings = new JLabel();
     private final JLabel tBucksLabel = new JLabel("tBucks: ");
@@ -38,10 +37,10 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     private final JScrollPane scrollFrame = new JScrollPane(field);
     private FriendListController friendListController;
 
-    public DashboardView(DashboardViewModel dashboardViewModel, ViewManagerModel viewManagerModel){
+    public DashboardView(DashboardViewModel dashboardViewModel){
         this.dashboardViewModel = dashboardViewModel;
         this.dashboardViewModel.addListener(this);
-        this.viewManagerModel = viewManagerModel;
+
 
         final JLabel title = new JLabel(DashboardViewModel.DASHBOARD_TITLE);
 
@@ -62,8 +61,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         goToFriendList.addActionListener(e -> {
             friendListController.execute();
 
-            this.viewManagerModel.setState(FriendListViewModel.VIEW_NAME);
-            this.viewManagerModel.notifyViewChanged();
+            controller.switchToFriendListView();
         });
 
         logout.addActionListener(e ->{
