@@ -24,14 +24,35 @@ public class Prediction {
         if (description == null || description.isBlank()) {
             throw new IllegalArgumentException("Description cannot be empty");
         }
-        if (options.size() < 2){
+        if (options == null || options.size() < 2){
             throw new IllegalArgumentException("Must have at least 2 predictions");
         }
 
         this.title = title;
         this.description = description;
-        this.options = options;
+        java.util.Set<String> labels = new java.util.HashSet<>();
+        for (PredictionOption option : options) {
+            if (option == null || !labels.add(option.getText())) { throw new IllegalArgumentException("Options must be distinct"); }
+        }
+        this.options = List.copyOf(options);
         this.author = author;
+    }
+
+    public Vote purchaseVotes(User user, String optionText, int quantity) {
+        if (user == null || quantity <= 0) { throw new IllegalArgumentException("A user and positive quantity are required"); }
+        PredictionOption selected = null;
+        for (PredictionOption option : options) {
+            if (option.getText().equals(optionText)) { selected = option; }
+            else if (option.hasVoted(user.getUsername())) { throw new IllegalArgumentException("You already voted for another option"); }
+        }
+        if (selected == null) { throw new IllegalArgumentException("Option does not exist"); }
+        if (user.getTBucks() < quantity) { throw new IllegalArgumentException("Insufficient tBucks"); }
+        Math.addExact(selected.getVoteCount(), quantity);
+        Vote vote = new Vote(user, title, optionText, quantity);
+        selected.addVotes(user.getUsername(), quantity);
+        user.SubtractTbucks(quantity);
+        user.addVote(vote);
+        return vote;
     }
 
     public String getTitle() {

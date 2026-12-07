@@ -18,14 +18,11 @@ public class FetchPredictionsInteractor implements FetchPredictionsInputBoundary
     @Override
     public void execute(FetchPredictionsInputData fetchPredictionsInputData){
 
-        List<Prediction> results = fetchPredictionsDataAccessObject.fetch();
-
-        if (results.isEmpty()){
-            dashboardPresenter.prepareFailView("No predictions exist");
-        } else {
-
-            FetchPredictionsOutputData outputData = new FetchPredictionsOutputData(results);
-            dashboardPresenter.prepareSuccessView(outputData);
+        try {
+            List<Prediction> results = fetchPredictionsDataAccessObject.fetch();
+            dashboardPresenter.prepareSuccessView(new FetchPredictionsOutputData(results));
+        } catch (RuntimeException ex) {
+            dashboardPresenter.prepareFailView("Could not load predictions");
         }
 
     }

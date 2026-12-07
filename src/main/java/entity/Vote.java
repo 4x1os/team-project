@@ -3,6 +3,9 @@ package entity;
 /**vote tracks the position a user creates and the value of the position  */
 public class Vote {
 
+    private String predictionTitle;
+    private String optionText;
+
     private final User user; // the user who created the position1
     private int value; // the value of the position, in Tbucks
     private int date; // the date the position was created, for a later extension for time series data, for now skeleton
@@ -17,6 +20,17 @@ public class Vote {
         this.value = value;
         this.date = 0; // default date for now
     }
+    public Vote(User user, String predictionTitle, String optionText, int quantity) {
+        this(user, quantity);
+        if (user == null || quantity <= 0) { throw new IllegalArgumentException("A user and positive quantity are required"); }
+        this.predictionTitle = predictionTitle;
+        this.optionText = optionText;
+    }
+
+    public String getPredictionTitle() { return predictionTitle; }
+    public String getOptionText() { return optionText; }
+    public int getQuantity() { return value; }
+
     public User getUser() {
         return user;
     }

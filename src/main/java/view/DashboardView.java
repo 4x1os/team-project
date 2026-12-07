@@ -22,6 +22,8 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     private final JLabel greetings = new JLabel();
     private final JLabel tBucksLabel = new JLabel("tBucks: ");
     private final JPanel field = new JPanel();
+    private VotePredictionController voteController;
+    private boolean voting;
     private DashboardController controller = null;
     private DeletePredictionController deleteController = null;
     private final JButton addPrediction;
@@ -118,13 +120,18 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
             JLabel title = new JLabel(p.getTitle());
             JLabel description = new JLabel("<html><table><tr><td width='500'>" + p.getDescription() + "</td></tr></table></html>");
             List<PredictionOption> options = p.getOptions();
-            JButton option1 = new JButton(options.get(0).getText());
-            JButton option2 = new JButton(options.get(1).getText());
+            JButton option1 = new JButton(options.get(0).getText() + " (" + options.get(0).getVoteCount() + ")");
+            JButton option2 = new JButton(options.get(1).getText() + " (" + options.get(1).getVoteCount() + ")");
+            JSpinner quantity = new JSpinner(new SpinnerNumberModel(1, 1, Integer.MAX_VALUE, 1));
+            option1.addActionListener(e -> vote(p.getTitle(), options.get(0).getText(), quantity));
+            option2.addActionListener(e -> vote(p.getTitle(), options.get(1).getText(), quantity));
             title.setAlignmentX(Component.LEFT_ALIGNMENT);
             description.setAlignmentX(Component.LEFT_ALIGNMENT);
             prediction.add(title);
             prediction.add(description);
             JPanel optionsPanel = new JPanel();
+            optionsPanel.add(new JLabel("Votes (1 tBuck each):"));
+            optionsPanel.add(quantity);
             optionsPanel.add(option1);
             optionsPanel.add(option2);
             optionsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -152,6 +159,32 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     public void actionPerformed(ActionEvent e) {
         System.out.println("Click: " + e);
     }
+
+    private void vote(String title, String option, JSpinner quantity) {
+        if (voting || voteController == null) { return; }
+        try { quantity.commitEdit(); }
+        catch (java.text.ParseException ex) { JOptionPane.showMessageDialog(this, "Enter a positive whole number"); return; }
+        int count = ((Number) quantity.getValue()).intValue();
+        voting = true;
+        logout.setEnabled(false);
+        refreshPredictions.setEnabled(false);
+        addPrediction.setEnabled(false);
+        new SwingWorker<Void, Void>() {
+            @Override protected Void doInBackground() { voteController.execute(title, option, count); return null; }
+            @Override protected void done() {
+                try { get(); }
+                catch (Exception ex) { JOptionPane.showMessageDialog(DashboardView.this, "Voting failed; refresh before retrying"); }
+                finally {
+                    voting = false;
+                    logout.setEnabled(true);
+                    refreshPredictions.setEnabled(true);
+                    addPrediction.setEnabled(true);
+                }
+            }
+        }.execute();
+    }
+
+    public void setVoteController(VotePredictionController controller) { voteController = controller; }
 
     public void setDashboardController(DashboardController controller) { this.controller = controller; }
 

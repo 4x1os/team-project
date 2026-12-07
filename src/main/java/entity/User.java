@@ -40,7 +40,10 @@ public class User {
     public String getEmail() {return email;}
     public boolean isAdmin() {return admin;}
     public int getTBucks() {return tBucks;}
-    public void setTBucks(int tBucks) {this.tBucks = tBucks;}
+    public void setTBucks(int tBucks) {
+        if (tBucks < 0) { throw new IllegalArgumentException("Balance cannot be negative"); }
+        this.tBucks = tBucks;
+    }
     public int getTotalPredictions() {return totalPredictions;}
     public int getSuccessfulPredictions() {return successfulPredictions;}
     public ArrayList<Vote> getVotes() {return votes;}
