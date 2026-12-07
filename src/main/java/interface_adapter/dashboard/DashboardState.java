@@ -1,6 +1,5 @@
 package interface_adapter.dashboard;
 
-import entity.Prediction;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,19 +1,14 @@
 package view;
 
-import entity.Prediction;
-import entity.PredictionOption;
-import interface_adapter.ViewManagerModel;
-import interface_adapter.create_prediction.CreatePredictionViewModel;
+
 import interface_adapter.dashboard.*;
-import interface_adapter.login.LoginViewModel;
-import interface_adapter.signup.SignupState;
+
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
