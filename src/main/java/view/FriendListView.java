@@ -37,11 +37,21 @@ public class FriendListView extends JPanel {
         JPanel searchPanel = new JPanel(new BorderLayout(5, 5));
         searchPanel.add(searchName, BorderLayout.CENTER);
         searchPanel.add(searchButton, BorderLayout.EAST);
+
         JButton friendRequestPage = new JButton("See Friend Requests");
         friendRequestPage.addActionListener(e -> friendslistcontroller.switchToRequestView());
+
+        JButton backToDashboard = new JButton("Back to Dashboard");
+        backToDashboard.addActionListener(e ->
+                friendslistcontroller.switchToDashboardView());
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        buttonPanel.add(backToDashboard);
+        buttonPanel.add(friendRequestPage);
+
         JPanel topPanel = new JPanel(new BorderLayout(5,5));
         topPanel.add(searchPanel, BorderLayout.CENTER);
-        topPanel.add(friendRequestPage, BorderLayout.SOUTH);
+        topPanel.add(buttonPanel, BorderLayout.SOUTH);
         add(topPanel, BorderLayout.NORTH);
 
         //search button
