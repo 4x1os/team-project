@@ -4,11 +4,14 @@ import com.google.cloud.firestore.FieldValue;
 import com.google.cloud.firestore.Firestore;
 import com.google.cloud.firestore.WriteBatch;
 import entity.User;
+import use_case.FriendshipDataAccessInterface;
 import use_case.friend_list.FriendListDataInterface;
 import use_case.friend_request.accept_friend_request.AcceptFriendRequestDataInterface;
 import use_case.friend_request.cancel_friend_request.CancelFriendRequestDataInterface;
 import use_case.friend_request.reject_friend_request.RejectFriendRequestDataInterface;
 import use_case.friend_request.send_friend_request.SendFriendRequestDataInterface;
+import use_case.session.Session;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -20,22 +23,27 @@ public class FriendshipDataAccessObject implements
         CancelFriendRequestDataInterface,
         AcceptFriendRequestDataInterface,
         RejectFriendRequestDataInterface,
-        FriendListDataInterface {
+        FriendListDataInterface,
+        FriendshipDataAccessInterface {
     private static final String FRIENDSHIPS = "friendships";
-    private String currUser;
     private final Firestore database;
     private final UserDataAccess userdataDAO;
+    private final Session session;
 
-
-    public FriendshipDataAccessObject(Firestore database, UserDataAccess userDAO) {
+    public FriendshipDataAccessObject(Firestore database, UserDataAccess userDAO, Session session) {
         this.database = database;
         this.userdataDAO = userDAO;
+        this.session = session;
     }
 
-    public String getCurrUser() { return this.currUser; }
+    public String getCurrUser() {
+        String u = session.getUsername();
+        if (u == null || u.isBlank()) { throw new IllegalStateException("No user logged in"); }
+        return u;
+    }
 
     public void setCurrUser(String u) {
-        this.currUser = u;
+        session.setUsername(u);
     }
 
     public UserDataAccess getUserdataDAO() { return this.userdataDAO; }
@@ -61,7 +69,7 @@ public class FriendshipDataAccessObject implements
         }
     }
 
-    private ArrayList<String> getStringList(String username, String field) {
+    public ArrayList<String> getStringList(String username, String field) {
         DocumentSnapshot doc = getUserFriendshipData(username);
         List<String> list = (List<String>) doc.get(field);
         if (list == null) {
@@ -70,7 +78,7 @@ public class FriendshipDataAccessObject implements
         return new ArrayList<>(list);
     }
 
-    private ArrayList<User> stringListtoUserList(ArrayList<String> names) {
+    public ArrayList<User> stringListtoUserList(ArrayList<String> names) {
         ArrayList<User> users = new ArrayList<>();
         for (String u : names) {
             User user = userdataDAO.getUser(u);
@@ -107,7 +115,6 @@ public class FriendshipDataAccessObject implements
         data.put("friendlist", new ArrayList<String>());
         data.put("pendingRequests", new ArrayList<String>());
         data.put("incomingRequests", new ArrayList<String>());
-        this.currUser = name;
         try {
             database.collection(FRIENDSHIPS).document(name).create(data).get();
         } catch (InterruptedException | ExecutionException e) {
@@ -116,6 +123,7 @@ public class FriendshipDataAccessObject implements
     }
 
     public ArrayList<User> getFriendList() {
+        String currUser = this.getCurrUser();
         if (currUser == null || currUser.isBlank()) {
             throw new IllegalStateException("current user not properly set");
         }
@@ -128,6 +136,7 @@ public class FriendshipDataAccessObject implements
     }
 
     public boolean friendExists(String name) {
+        String currUser = this.getCurrUser();
         ArrayList<String> list =
                 getStringList(currUser, "friendlist");
         return list.contains(name);
@@ -135,6 +144,7 @@ public class FriendshipDataAccessObject implements
     }
 
     public ArrayList<User> getIncomingRequests() {
+        String currUser = this.getCurrUser();
         if (currUser == null || currUser.isBlank()) {
             throw new IllegalStateException("current user not properly set");
         }
@@ -147,6 +157,7 @@ public class FriendshipDataAccessObject implements
     }
 
     public Boolean incomingRequestExists(String sender) {
+        String currUser = this.getCurrUser();
         if (currUser == null || currUser.isBlank()) {
             throw new IllegalStateException("current user not properly set");
         }
@@ -159,6 +170,7 @@ public class FriendshipDataAccessObject implements
     }
 
     public ArrayList<User> getPendingRequests() {
+        String currUser = this.getCurrUser();
         if (currUser == null || currUser.isBlank()) {
             throw new IllegalStateException("current user not properly set");
         }
@@ -171,6 +183,7 @@ public class FriendshipDataAccessObject implements
     }
 
     public Boolean pendingRequestExists(String recipient) {
+        String currUser = this.getCurrUser();
         if (currUser == null || currUser.isBlank()) {
             throw new IllegalStateException("current user not properly set");
         }
@@ -182,6 +195,7 @@ public class FriendshipDataAccessObject implements
     }
 
     public void createRequest(String recipient) {
+        String currUser = this.getCurrUser();
         if (currUser == null || currUser.isBlank()) {
             throw new IllegalStateException("current user not properly set");
         }
@@ -210,6 +224,7 @@ public class FriendshipDataAccessObject implements
     }
 
     public void deletePendingRequest(String recipient) {
+        String currUser = this.getCurrUser();
         if (currUser == null || currUser.isBlank()) {
             throw new IllegalStateException("current user not properly set");
         }
@@ -237,6 +252,7 @@ public class FriendshipDataAccessObject implements
     }
 
     public void deleteIncomingRequest(String sender) {
+        String currUser = this.getCurrUser();
         if (currUser == null || currUser.isBlank()) {
             throw new IllegalStateException("current user not properly set");
         }
@@ -264,6 +280,7 @@ public class FriendshipDataAccessObject implements
     }
 
     public void acceptIncomingRequest(String sender) {
+        String currUser = this.getCurrUser();
         if (currUser == null || currUser.isBlank()) {
             throw new IllegalStateException("current user not properly set");
         }
@@ -299,9 +316,6 @@ public class FriendshipDataAccessObject implements
         );
         commitBatch(batch, "failed to add friend");
     }
-
-
-
 
     private void commitBatch(WriteBatch batch, String message) {
         try {

@@ -1,20 +1,19 @@
 package use_case.login;
 import entity.User;
 
-import data_access.CurrentUserDataAccess;
-import data_access.FriendshipDataAccessObject;
+import use_case.session.Session;
 
 public class LoginInteractor implements LoginInputBoundary {
     private final LoginUserDataInterface userDataAccessObject;
     private final LoginOutputBoundary loginPresenter;
-    private final CurrentUserDataAccess currentUserDataAccess;
+    private final Session sessionState;
 
     public LoginInteractor(LoginUserDataInterface userDataAccessObject,
                            LoginOutputBoundary loginPresenter,
-                           CurrentUserDataAccess currentUserDataAccess, FriendshipDataAccessObject friendsDAO) {
+                           Session sessionState) {
         this.userDataAccessObject = userDataAccessObject;
         this.loginPresenter = loginPresenter;
-        this.currentUserDataAccess = currentUserDataAccess;
+        this.sessionState = sessionState;
     }
 
     @Override
@@ -40,6 +39,8 @@ public class LoginInteractor implements LoginInputBoundary {
             }
             else {
                 userDataAccessObject.setCurrentUsername(username);
+                sessionState.setUsername(username);
+
                 loginPresenter.prepareSuccessView(
                         new LoginOutputData(username, user.getTBucks(), user.isAdmin()));
             }

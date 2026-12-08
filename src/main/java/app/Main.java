@@ -18,6 +18,8 @@ public class Main {
                 .addCreatePredictionView()
                 .addLoginUseCase()
                 .addSignupUseCase()
+                .addFriendRequestUseCases()
+                .addFriendListUseCase()
                 .addCreatePredictionUseCase()
                 .addDeletePredictionUseCase()
                 .addFetchPredictionsUseCase()
