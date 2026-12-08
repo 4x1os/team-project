@@ -1,6 +1,7 @@
 package view;
 
 
+import interface_adapter.ViewManagerModel;
 import interface_adapter.dashboard.*;
 import interface_adapter.friend_system.FriendListController;
 import interface_adapter.friend_system.FriendListViewModel;
@@ -22,7 +23,6 @@ import java.util.Set;
 public class DashboardView extends JPanel implements ActionListener, DashboardViewModelListener {
 
     private final DashboardViewModel dashboardViewModel;
-    private final ViewManagerModel viewManagerModel;
     private final JPanel board = new JPanel();
     private final JLabel greetings = new JLabel();
     private final JLabel tBucksLabel = new JLabel("tBucks: ");
@@ -38,10 +38,10 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
     private final JScrollPane scrollFrame = new JScrollPane(field);
     private FriendListController friendListController;
 
-    public DashboardView(DashboardViewModel dashboardViewModel, ViewManagerModel viewManagerModel){
+    public DashboardView(DashboardViewModel dashboardViewModel){
         this.dashboardViewModel = dashboardViewModel;
         this.dashboardViewModel.addListener(this);
-        this.viewManagerModel = viewManagerModel;
+
 
         final JLabel title = new JLabel(DashboardViewModel.DASHBOARD_TITLE);
 
@@ -62,8 +62,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         goToFriendList.addActionListener(e -> {
             friendListController.execute();
 
-            this.viewManagerModel.setState(FriendListViewModel.VIEW_NAME);
-            this.viewManagerModel.notifyViewChanged();
+            controller.switchToFriendListView();
         });
 
         logout.addActionListener(e ->{
@@ -87,7 +86,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
         buttonsPanel.add(title);
         buttonsPanel.add(addPrediction);
         buttonsPanel.add(refreshPredictions);
-        board.add(goToFriendList);
+        buttonsPanel.add(goToFriendList);
         buttonsPanel.add(logout);
 
         //Put all profile information together
@@ -141,7 +140,7 @@ public class DashboardView extends JPanel implements ActionListener, DashboardVi
             JPanel prediction = new JPanel();
             prediction.setLayout(new BoxLayout(prediction, BoxLayout.Y_AXIS));
             JLabel title = new JLabel(titles.get(i));
-            JLabel description = new JLabel("<html><table><tr><td width='500'>" + descriptions.get(i) + "</td></tr></table></html>");
+            JLabel description = new JLabel("<html><table><tr><td width='800'>" + descriptions.get(i) + "</td></tr></table></html>");
 
             JButton option1 = new JButton(optionTitles.get(i).get(0) + " (" + optionVotes.get(i).get(0) + ")");
             JButton option2 = new JButton(optionTitles.get(i).get(1) + " (" + optionVotes.get(i).get(1) + ")");

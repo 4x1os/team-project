@@ -1,5 +1,4 @@
 package use_case.friend_request.accept_friend_request;
-import app.CurrentUser;
 
 public class AcceptFriendRequestInputData {
     private final String currentUser;

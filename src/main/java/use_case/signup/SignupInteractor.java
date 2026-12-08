@@ -2,16 +2,16 @@ package use_case.signup;
 
 import entity.User;
 import entity.UserFactory;
-import data_access.FriendshipDataAccessObject;
+import use_case.FriendshipDataAccessInterface;
 
 public class SignupInteractor implements SignupInputBoundary {
     private final SignupDataAccessInterface userDataAccessObject;
-    private final FriendshipDataAccessObject friendshipsDAO;
+    private final FriendshipDataAccessInterface friendshipsDAO;
     private final SignupOutputBoundary userPresenter;
     private final UserFactory userFactory;
 
     public SignupInteractor(SignupDataAccessInterface signupDataAccessInterface,
-                            FriendshipDataAccessObject friendshipsDAO,
+                            FriendshipDataAccessInterface friendshipsDAO,
                             SignupOutputBoundary signupOutputBoundary,
                             UserFactory userFactory) {
         this.userDataAccessObject = signupDataAccessInterface;
