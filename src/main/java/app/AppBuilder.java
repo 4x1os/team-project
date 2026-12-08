@@ -104,7 +104,7 @@ public class AppBuilder {
     public AppBuilder addDashboardView(){
 
         dashboardViewModel = new DashboardViewModel();
-        dashboardView = new DashboardView(dashboardViewModel, viewManagerModel);
+        dashboardView = new DashboardView(dashboardViewModel);
         mainWindow.add(dashboardView, DashboardViewModel.VIEW_NAME);
 
         return this;
@@ -333,7 +333,7 @@ public class AppBuilder {
         viewManagerModel.setState(SignupViewModel.VIEW_NAME);
         viewManagerModel.notifyViewChanged();
 
-        application.setSize(550, 400);
+        application.setSize(800, 400);
         application.setLocation(0,0);
         //application.setLocationRelativeTo(null);
         return application;

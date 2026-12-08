@@ -2,6 +2,7 @@ package interface_adapter.dashboard;
 
 import interface_adapter.ViewManagerModel;
 import interface_adapter.create_prediction.CreatePredictionViewModel;
+import interface_adapter.friend_system.FriendListViewModel;
 import interface_adapter.login.LoginViewModel;
 import use_case.delete_prediction.DeletePredictionOutputBoundary;
 import use_case.delete_prediction.DeletePredictionOutputData;
@@ -76,6 +77,11 @@ public class DashboardPresenter implements FetchPredictionsOutputBoundary, Delet
 
     public void switchToCreatePredictionView(){
         viewManagerModel.setState(CreatePredictionViewModel.VIEW_NAME);
+        viewManagerModel.notifyViewChanged();
+    }
+
+    public void switchToFriendListView(){
+        viewManagerModel.setState(FriendListViewModel.VIEW_NAME);
         viewManagerModel.notifyViewChanged();
     }
 }
