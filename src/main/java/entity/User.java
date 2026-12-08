@@ -8,7 +8,7 @@ public class User {
     private final String password;
     private final String email;
 
-    private boolean admin = false; //TODO: implement admin functionality
+    private boolean admin = false;
     private int tBucks = 500;
     private int totalPredictions = 0;
     private int successfulPredictions = 0;
