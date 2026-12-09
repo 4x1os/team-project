@@ -1,7 +1,9 @@
 package interface_adapter.dashboard;
 
-import use_case.vote_prediction.*;
 import java.util.function.Supplier;
+
+import use_case.vote_prediction.VotePredictionInputBoundary;
+import use_case.vote_prediction.VotePredictionInputData;
 
 public class VotePredictionController {
     private final VotePredictionInputBoundary interactor;

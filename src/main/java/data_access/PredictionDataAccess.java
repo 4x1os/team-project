@@ -1,26 +1,30 @@
 package data_access;
 
-import com.google.cloud.firestore.*;
-
-import entity.PredictionOption;
-import use_case.create_prediction.CreatePredictionDataAccessInterface;
-import com.google.api.core.ApiFuture;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
+import com.google.api.core.ApiFuture;
+import com.google.cloud.firestore.DocumentReference;
+import com.google.cloud.firestore.DocumentSnapshot;
+import com.google.cloud.firestore.Firestore;
+import com.google.cloud.firestore.QueryDocumentSnapshot;
+import com.google.cloud.firestore.QuerySnapshot;
+
 import entity.Prediction;
+import entity.PredictionOption;
 import entity.User;
-import use_case.vote_prediction.*;
+import use_case.create_prediction.CreatePredictionDataAccessInterface;
 import use_case.delete_prediction.DeletePredictionDataAccessInterface;
 import use_case.fetch_predictions.FetchPredictionsDataAccessInterface;
+import use_case.vote_prediction.VotePredictionDataAccessInterface;
+import use_case.vote_prediction.VotePredictionInputData;
+import use_case.vote_prediction.VotePredictionOutputData;
 
 /**
  * DAO for user data implemented using a File to persist the data.
- * this firestore genuinely testing my patience bro
  */
 public class PredictionDataAccess implements CreatePredictionDataAccessInterface, FetchPredictionsDataAccessInterface, DeletePredictionDataAccessInterface, VotePredictionDataAccessInterface {
     private static final String PREDICTIONS = "predictions";
@@ -29,7 +33,7 @@ public class PredictionDataAccess implements CreatePredictionDataAccessInterface
 
     public PredictionDataAccess(Firestore database) { this.database = database; }
 
-
+    @Override 
     public boolean existsByTitle(String title) {
         if (title == null || title.isBlank()){ throw new IllegalArgumentException("Title cannot be empty");}
         DocumentReference docRef = database.collection("predictions").document(title);
@@ -42,6 +46,7 @@ public class PredictionDataAccess implements CreatePredictionDataAccessInterface
         }
     }
     
+    @Override 
     public void save(Prediction prediction){
         if (!isValidDocId(prediction.getTitle())) {
             throw new IllegalArgumentException("Prediction title contains characters not allowed in storage.");
@@ -65,6 +70,7 @@ public class PredictionDataAccess implements CreatePredictionDataAccessInterface
         }
     }
 
+    @Override 
     public List<Prediction> fetch(){
         List<Prediction> result = new ArrayList<>();
 
@@ -86,6 +92,7 @@ public class PredictionDataAccess implements CreatePredictionDataAccessInterface
         return result;
     }
 
+    @Override 
     public boolean delete(String prediction){
         try {
             database.collection("predictions").document(prediction).delete().get();

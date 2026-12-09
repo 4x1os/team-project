@@ -21,7 +21,7 @@ public class LoginInteractor implements LoginInputBoundary {
         final String username = loginInputData.getUsername();
         final String password = loginInputData.getPassword();
 
-    // LOGIN LOGIC
+        // LOGIN LOGIC
         if (username.isBlank()) {
             loginPresenter.prepareFailView("Username cannot be empty");
         }

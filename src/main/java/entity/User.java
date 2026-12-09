@@ -12,7 +12,7 @@ public class User {
     private int tBucks = 500;
     private int totalPredictions = 0;
     private int successfulPredictions = 0;
-    private ArrayList<Vote> votes = new ArrayList<>();
+    private final ArrayList<Vote> votes = new ArrayList<>();
 
     public User(String username, String password, String email) {
         this(username, password, email, false);
