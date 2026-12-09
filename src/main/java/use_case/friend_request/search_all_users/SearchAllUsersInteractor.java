@@ -1,5 +1,7 @@
 package use_case.friend_request.search_all_users;
 import data_access.UserDataAccess;
+import use_case.FriendshipDataAccessInterface;
+
 import java.util.ArrayList;
 
 public class SearchAllUsersInteractor implements SearchAllUsersInputBoundary {

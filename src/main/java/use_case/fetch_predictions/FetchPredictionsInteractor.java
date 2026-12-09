@@ -79,5 +79,7 @@ public class FetchPredictionsInteractor implements FetchPredictionsInputBoundary
         dashboardPresenter.switchToLoginView();
     }
 
+    public void switchToFriendListView() { dashboardPresenter.switchToFriendListView(); }
+
 
 }

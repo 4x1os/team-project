@@ -1,8 +1,12 @@
 package app;
 
 import data_access.CurrentUserDataAccess;
+import javax.swing.*;
+import java.awt.CardLayout;
+
 import data_access.FriendshipDataAccessObject;
 import interface_adapter.friend_system.*;
+import use_case.FriendshipDataAccessInterface;
 import use_case.friend_list.FriendListInputBoundary;
 import use_case.friend_list.FriendListInteractor;
 import use_case.friend_list.FriendListOutputBoundary;
@@ -20,9 +24,8 @@ import use_case.friend_request.send_friend_request.SendFriendRequestInteractor;
 import use_case.friend_request.FriendRequestOutputBoundary;
 import interface_adapter.friend_system.FriendRequestPresenter;
 import use_case.login.LoginOutputData;
+import use_case.session.Session;
 import view.*;
-
-// WILL HAVE TO EVENTUALLY REPLACE application.add(signupView); with viewManager
 import database.Database;
 import data_access.PredictionDataAccess;
 import data_access.UserDataAccess;
@@ -57,9 +60,9 @@ import use_case.login.LoginInteractor;
 import use_case.login.LoginOutputBoundary;
 import use_case.signup.*;
 import interface_adapter.signup.SignupController;
+
 import java.io.IOException;
-import java.awt.CardLayout;
-import javax.swing.*;
+import java.util.concurrent.ExecutionException;
 
 public class AppBuilder {
 
@@ -76,7 +79,8 @@ public class AppBuilder {
     private PredictionDataAccess predictionDataAccessObject = new PredictionDataAccess(database.getDatabase());
 
     private UserDataAccess userDataAccessObject = new UserDataAccess(database.getDatabase());
-    private CurrentUserDataAccess currentUser = new CurrentUserDataAccess();
+
+    private Session session = new Session();
 
     private CreatePredictionView createPredictionView;
     private CreatePredictionViewModel createPredictionViewModel;
@@ -95,25 +99,34 @@ public class AppBuilder {
     private FriendshipDataAccessObject friendshipDAO;
 
 
-    public AppBuilder() throws IOException { mainWindow.setLayout(mainLayout); }
+    public AppBuilder() throws IOException {
+        mainWindow.setLayout(mainLayout);
+        initFriendshipDAO();
+    }
 
     public AppBuilder addDashboardView(){
 
         dashboardViewModel = new DashboardViewModel();
-        dashboardView = new DashboardView(dashboardViewModel, viewManagerModel);
+        dashboardView = new DashboardView(dashboardViewModel);
         mainWindow.add(dashboardView, DashboardViewModel.VIEW_NAME);
 
         return this;
     }
-    public void initFriendshipDAO(String name) {
-        friendshipDAO = new FriendshipDataAccessObject(database.getDatabase(), userDataAccessObject);
-        friendshipDAO.setCurrUser(name);
-        addFriendListUseCase();
-        addFriendRequestUseCases();
+    public void initFriendshipDAO() {
+        friendshipDAO =
+                new FriendshipDataAccessObject(
+                        database.getDatabase(),
+                        userDataAccessObject,
+                        session
+                );
     }
     public AppBuilder addCreatePredictionView(){
         createPredictionViewModel = new CreatePredictionViewModel();
-        createPredictionView = new CreatePredictionView(createPredictionViewModel, dashboardViewModel);
+        createPredictionView =
+                new CreatePredictionView(
+                        createPredictionViewModel,
+                        dashboardViewModel
+                );
         mainWindow.add(createPredictionView, CreatePredictionViewModel.VIEW_NAME);
         return this;
     }
@@ -133,12 +146,22 @@ public class AppBuilder {
     }
 
     public AppBuilder addSignupUseCase(){
-        FriendshipDataAccessObject signupFriendshipDAO = new FriendshipDataAccessObject(database.getDatabase(), userDataAccessObject);
+        FriendshipDataAccessInterface signupFriendshipDAO = friendshipDAO;
         final SignupOutputBoundary signupOutputBoundary =
-                new SignupPresenter(viewManagerModel, signupViewModel, loginViewModel);
+                new SignupPresenter(
+                        viewManagerModel,
+                        signupViewModel,
+                        loginViewModel
+                );
         final SignupInputBoundary signupInteractor =
-                new SignupInteractor(userDataAccessObject, signupFriendshipDAO, signupOutputBoundary, userFactory);
-        SignupController controller = new SignupController(signupInteractor);
+                new SignupInteractor(
+                        userDataAccessObject,
+                        signupFriendshipDAO,
+                        signupOutputBoundary,
+                        userFactory
+                );
+        SignupController controller =
+                new SignupController(signupInteractor);
         signupView.setSignupController(controller);
         return this;
     }
@@ -150,7 +173,8 @@ public class AppBuilder {
                 new LoginOutputBoundary() {
                     @Override
                     public void prepareSuccessView(LoginOutputData data) {
-                        initFriendshipDAO(data.getUsername());
+                        session.setFriendDAO(friendshipDAO);
+                        session.updateFriendDAO(data.getUsername());
                         loginPresenter.prepareSuccessView(data);
                     }
                     @Override
@@ -165,7 +189,7 @@ public class AppBuilder {
 
 
         final LoginInputBoundary loginInteractor =
-                new LoginInteractor(userDataAccessObject, loginOutputBoundary, currentUser, friendshipDAO);
+                new LoginInteractor(userDataAccessObject, loginOutputBoundary, session);
         LoginController controller = new LoginController(loginInteractor);
         loginView.setLoginController(controller);
         return this;
@@ -248,13 +272,15 @@ public class AppBuilder {
                 new RejectFriendRequestInteractor(
                         friendshipDAO,
                         userDataAccessObject,
-                        friendRequestOutputBoundary
+                        friendRequestOutputBoundary,
+                        session
                 );
         final SendFriendRequestInputBoundary sendInteractor =
                 new SendFriendRequestInteractor(
                         friendshipDAO,
                         userDataAccessObject,
-                        friendRequestOutputBoundary
+                        friendRequestOutputBoundary,
+                        session
                 );
         FriendRequestController friendRequestController =
                 new FriendRequestController(
@@ -262,8 +288,8 @@ public class AppBuilder {
                         cancelInteractor,
                         rejectInteractor,
                         sendInteractor,
-                        currentUser,
-                        viewManagerModel
+                        viewManagerModel,
+                        session
                 );
         friendRequestView.setController(friendRequestController);
         return this;
@@ -310,7 +336,7 @@ public class AppBuilder {
         viewManagerModel.setState(SignupViewModel.VIEW_NAME);
         viewManagerModel.notifyViewChanged();
 
-        application.setSize(550, 400);
+        application.setSize(800, 400);
         application.setLocation(0,0);
         //application.setLocationRelativeTo(null);
         return application;

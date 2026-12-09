@@ -1,10 +1,10 @@
 package use_case.friend_request.reject_friend_request;
 
-import app.CurrentUser;
 import data_access.FriendshipDataAccessObject;
 import data_access.UserDataAccess;
 import use_case.friend_request.FriendRequestOutputBoundary;
 import use_case.friend_request.FriendRequestOutputData;
+import use_case.session.Session;
 
 /**
  * Executes logic for rejecting an incoming request.
@@ -13,21 +13,23 @@ public class RejectFriendRequestInteractor implements RejectFriendRequestInputBo
     private final FriendshipDataAccessObject friendshipDAO;
     private final UserDataAccess userDataAccessObject;
     private FriendRequestOutputBoundary outputBoundary;
+    private Session session;
 
     public RejectFriendRequestInteractor(
             FriendshipDataAccessObject friendshipDAO,
             UserDataAccess userDataAccessObject,
-            FriendRequestOutputBoundary outputBoundary) {
+            FriendRequestOutputBoundary outputBoundary,
+            Session session) {
         this.friendshipDAO = friendshipDAO;
         this.userDataAccessObject = userDataAccessObject;
         this.outputBoundary = outputBoundary;
+        this.session = session;
     }
-
     /**
      * Executes use case.
      * Confirms validity of incoming request and updates database to match.
      */
-    public void execute(CurrentUser user, RejectFriendRequestInputData inputData) {
+    public void execute(RejectFriendRequestInputData inputData) {
         String sender = inputData.getSender();
         UserDataAccess data = this.userDataAccessObject;
         FriendRequestOutputBoundary outputBoundary = this.outputBoundary;

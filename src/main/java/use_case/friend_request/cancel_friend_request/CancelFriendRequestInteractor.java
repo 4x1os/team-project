@@ -1,6 +1,5 @@
 package use_case.friend_request.cancel_friend_request;
 
-import app.CurrentUser;
 import data_access.FriendshipDataAccessObject;
 import data_access.UserDataAccess;
 import use_case.friend_request.FriendRequestOutputBoundary;
@@ -30,6 +29,7 @@ public class CancelFriendRequestInteractor implements CancelFriendRequestInputBo
     public void execute(
             CurrentUser currentUser,
             CancelFriendRequestInputData inputData) {
+    public void execute(CancelFriendRequestInputData inputData) {
         String recipient = inputData.getRecipient();
         UserDataAccess data = this.userDataAccessObject;
         if (recipient == null) {

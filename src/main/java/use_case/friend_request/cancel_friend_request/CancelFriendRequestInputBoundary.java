@@ -10,5 +10,6 @@ public interface CancelFriendRequestInputBoundary {
     /**
      * Execute the use case to cancel a pending friend request.
      */
-    void execute(CurrentUser currentUser, CancelFriendRequestInputData inputData);
+   void execute(CancelFriendRequestInputData inputData);
+
 }

@@ -1,11 +1,26 @@
-package use_case.vote_prediction;
+package use_case.predictions;
 
-import entity.*;
-import interface_adapter.dashboard.VotePredictionController;
-import org.junit.jupiter.api.Test;
-import java.util.*;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.concurrent.atomic.AtomicReference;
-import static org.junit.jupiter.api.Assertions.*;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
+
+import entity.Prediction;
+import entity.PredictionOption;
+import entity.User;
+import entity.Vote;
+import interface_adapter.dashboard.VotePredictionController;
+import use_case.vote_prediction.VotePredictionDataAccessInterface;
+import use_case.vote_prediction.VotePredictionInputData;
+import use_case.vote_prediction.VotePredictionInteractor;
+import use_case.vote_prediction.VotePredictionOutputBoundary;
+import use_case.vote_prediction.VotePredictionOutputData;
 
 class VotePredictionInteractorTest {
     private Prediction prediction() {
