@@ -26,9 +26,7 @@ public class CancelFriendRequestInteractor implements CancelFriendRequestInputBo
      * Executes use case.
      * Confirms validity of cancel request and updates database to match.
      */
-    public void execute(
-            CurrentUser currentUser,
-            CancelFriendRequestInputData inputData) {
+
     public void execute(CancelFriendRequestInputData inputData) {
         String recipient = inputData.getRecipient();
         UserDataAccess data = this.userDataAccessObject;
