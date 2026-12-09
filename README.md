@@ -36,23 +36,7 @@ platform
 As a registered user, I want to log in using my credentials
 so that I can access my personalized dashboard
 
-### User Story 3 - Create Prediction
-
-As a user, I want to create custom predictions so that other users can interact with them
-
-### User Story 4 - Delete Prediction
-
-As an admin, I want to be able to delele predictions that violate sensibilty criteria to preserve the experience of our users
-
-### User Story 5 - Display Predictions
-
-As a user, I want to be able to see a dynamic list of current predictions so that I can easily choose which ones to engage with
-
-### User Story 6 - Vote on Predictions
-
-As a user, I want to be able to cast a specifically-valued vote on predictions so that I can win more points if my guesses are correct
-
-### User Story 7 - Friend System
+### User Story 3 - Friend System
 As a user of the app, I want to be able to manage my
 friend list and friend requests so that I can 
 connect with the people I know. 
@@ -89,67 +73,6 @@ the database, and the user is redirected to their personalized dashboard
 - **3b.** Password is empty 
 - **4a.** Account does not exist 
 - **5a.** Incorrect password 
-
-### Create Prediction
-**Name**: Create a new custom prediction
-**Primary Actor**: Registered user
-**Preconditions**: User is registered and on the create prediciton page
-**Trigger**: User presses the Create button with all data fields filled in appropriately
-**Success Outcome**: A new prediction is created and added to the database
-**Main Success**: 
-1. User fills out all prediction fields appropriately
-2. User clicks create
-3. System creates a new prediction dataset
-4. System saves new prediction to database
-5. System returns user to Dashboard view
-**Extensions**: 
-Invalid/missing prediction fields, duplicate prediction, database access error.
-
-### Delete Prediction
-**Name**: Delete a specific prediction
-**Primary Actor**: Admin
-**Preconditions**: User is an Admin OR user created the prediction
-**Trigger**: User presses the delete button for a specific prediction
-**Success Outcome**: Target prediction is deleted
-**Main Success**:
-1. User presses Delete
-2. System checks that prediction exists in the database
-3. System deletes prediction from the database
-4. System refunds points to users
-5. System updates view
-**Extensions**:
-Prediction was already deleted, database access error
-
-### Fetch Predictions
-**Name**: Retrieve data for all exising predictions
-**Primary Actor**: Registered account
-**Preconditions**: Account is logged in and on the main dashboard page
-**Trigger**: Refresh button is clicked OR prediction is deleted
-**Success Outcome**: List of predictions is displayed
-**Main Success**:
-1. User clicks Refresh
-2. System queries database for all prediction data
-3. Data is passed through the system to the frontend
-4. Data is assembled into many prediction UI elements
-5. View is updated for the user
-**Extensions**:
-Database fetch error, no predictions exist
-
-### Vote Prediction
-**Name**: Cast a vote on a particular prediction
-**Primary Actor**: A registered account on the platform
-**Preconditions**: Account is logged in, viewing main dashboard page, and has a point value greater than zero.
-**Trigger**: User presses the vote button
-**Success Outcome**: The user's account is debited that many points, and the prediction object is given that amount of points for the chosen outcome
-**Main Success**:
-1. User sets amount they want to vote
-2. User clicks vote
-3. System checks that prediction exists in database
-4. System updates stores values for the prediction
-5. System deducts spent points from user
-6. System updates the display to reflect this
-**Extensions**:
-User is out of points, user has already voted, prediction has been deleted
 
 ### View FriendList
 **Name**: View friend list
@@ -232,9 +155,9 @@ User is out of points, user has already voted, prediction has been deleted
 |-------------|--------------|
 | Tam Ho | User Signup & Login |
 | Finn Huang | Friend list and requests |
-| Kaden Calvert | Fetch Predictions|
-| Arthur Xu | Create Prediction |
-| Arianna Sefidi | Vote on Predictions|
+| Kaden Calvert | Use Case |
+| Arthur Xu | Use Case |
+| Arianna Sefidi | Use Case |
 ---
 ## Entities
 ### User
@@ -254,14 +177,19 @@ Our application uses Cloud Firestore as a cloud-based database to provide persis
 It stores and retrieves user account information and prediction data, allowing information to remain available across application sessions.
 It also stores and retrieves user friendship data, including their friend list, incoming friend requests, and pending friend requests.
 
-
+---
+## Design Diagrams [TO-DO]
+### UML Class Diagram [TO-DO]
+### Sequence Diagrams [TO-DO]
 ---
 ## How to Run
-1. Put the `java207key.json` file into the `src/main/java` directiory
-2. Navigate to `src/main/java/app/Main.java`.
-3. Run the 'Main.java' file. 
-4. The application will launch and display the signup screen. 
+1. Navigate to `src/main/java/app/Main.java`.
+2. Run the 'Main.java' file. 
+3. The application will launch and display the signup screen. 
 ---
 ## Notes
 [Presentation](https://docs.google.com/presentation/d/1vx4eG1tFwJNpLaCcOh43B04TCkYlIW22EJx-3ylsMPU/edit?usp=sharing)
 
+We tried our best.. I hope.
+KNOWN BUGS: 
+- Friend request view doesn't show pending requests and incoming requests until sending a new friend request refreshes the view :(

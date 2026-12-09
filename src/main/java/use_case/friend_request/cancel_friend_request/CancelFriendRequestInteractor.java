@@ -5,9 +5,6 @@ import data_access.UserDataAccess;
 import use_case.friend_request.FriendRequestOutputBoundary;
 import use_case.friend_request.FriendRequestOutputData;
 
-/**
- * Executes logic for cancelling a pending request.
- */
 public class CancelFriendRequestInteractor implements CancelFriendRequestInputBoundary {
     private FriendshipDataAccessObject friendshipDAO;
     private UserDataAccess userDataAccessObject;
@@ -22,13 +19,6 @@ public class CancelFriendRequestInteractor implements CancelFriendRequestInputBo
         this.outputBoundary = outputBoundary;
     }
 
-    /**
-     * Executes use case.
-     * Confirms validity of cancel request and updates database to match.
-     */
-    public void execute(
-            CurrentUser currentUser,
-            CancelFriendRequestInputData inputData) {
     public void execute(CancelFriendRequestInputData inputData) {
         String recipient = inputData.getRecipient();
         UserDataAccess data = this.userDataAccessObject;
