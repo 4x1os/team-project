@@ -51,7 +51,7 @@ public class FriendRequestController {
     public void reject(String sender) {
         String currentUser = this.session.getUsername();
         RejectFriendRequestInputData input =
-                new RejectFriendRequestInputData(currentUser, sender);
+                new RejectFriendRequestInputData(sender);
         rejectInputBoundary.execute(input);
     }
 
